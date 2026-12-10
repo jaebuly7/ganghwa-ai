@@ -61,6 +61,8 @@ footer{font-size:16px;padding-bottom:36px}footer a{color:inherit}
 <footer>강화에서 집 고치는 사람이 2023~2026년에 직접 가서 먹고 <a href="https://blog.naver.com/jaebuly7">블로그</a>에 쓴 글을 AI와 함께 추렸습니다. 문을 닫았거나 메뉴가 바뀐 곳이 있을 수 있으니 가기 전에 확인하세요.</footer>
 <div id="toast" role="status"></div>
 <script>
+const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
+if(KK){const b=document.createElement("button");b.id="out";b.style.cssText="display:block;width:calc(100% - 32px);max-width:528px;margin:12px auto 0;background:#fff;color:#17262e;border:2px solid #17262e;border-radius:12px;padding:10px 14px;min-height:56px;text-align:center;font-size:18px;line-height:1.4;font-weight:700";b.textContent="고른 기록을 오래 남기려면 눌러서 인터넷 창으로 여세요";b.onclick=openOut;document.querySelector("header").after(b)}
 const D=[["강화읍","장수삼계탕","223589073438","2024.9","삼계탕·누룽지삼계탕","뽀얗고 진한 국물에 양도 많아요. 근처에서 일하면 종종 가는 집입니다.","국물 든든"],
 ["강화읍","대산수산","223585333792","2024.9","왕새우 구이","강화에 많지 않은, 실내에서 편하게 먹는 새우집입니다. 저녁에는 조금 기다렸어요.","가족"],
 ["강화읍","모두애아침","223568508411","2024.9","불고기 파니니","치즈와 고기가 잔뜩 들어 있어 세 번이나 갔어요. 간판이 없으니 입간판을 잘 보세요.","혼자 별미"],

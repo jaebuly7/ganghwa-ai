@@ -84,6 +84,8 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-s
 <footer>이 쪽지는 고장을 전달하기 위한 것이고 원인 진단이 아닙니다. 적은 내용은 이 휴대폰 밖으로 저장되거나 전송되지 않습니다.</footer>
 <div id="toast" role="status"></div>
 <script>
+const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
+if(KK){const b=document.createElement("button");b.id="out";b.style.cssText="display:block;width:calc(100% - 32px);max-width:528px;margin:12px auto 0;background:#fff;color:#17262e;border:2px solid #17262e;border-radius:12px;padding:10px 14px;min-height:56px;text-align:center;font-size:18px;line-height:1.4;font-weight:700";b.textContent="소리로 듣기까지 쓰려면 눌러서 인터넷 창으로 여세요";b.onclick=openOut;document.querySelector("header").after(b)}
 // [손님 말, 기사님 말, 찍을 사진, 기다리는 동안 할 일, 주의, 찾기 낱말]
 const V="집 수도 잠그는 밸브(보통 계량기 옆)를 잠급니다";
 const ELEC="물이 전등이나 콘센트 근처에 있으면 만지지 마세요. 젖은 손으로 차단기를 만지지도 마세요.";
@@ -155,7 +157,7 @@ function go(h){if(location.hash.slice(1)===h)draw();else location.hash=h}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("복사했어요. 카톡에 붙여 넣으세요.")}
 async function share(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}copy(t)}
-function speak(t){if(!window.speechSynthesis)return toast("이 휴대폰에서는 읽어 주기가 안 돼요.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}
+function speak(t){if(!window.speechSynthesis){if(KK)return openOut();return toast("이 창에서는 소리가 안 나요. 크롬이나 삼성 인터넷으로 열어 주세요.")}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}
 function find(q){q=q.replace(/\s+/g,"");if(q.length<2)return[];const r=[];
  for(const a in A)A[a].s.forEach((s,i)=>{let n=0;for(const k of new Set(s[5].split(" ")))if(q.includes(k))n+=/부엌|주방|싱크대|마당|보일러|천장|변기/.test(k)?4:k.length>1?2:1;if(n>1)r.push([n,a,i])});
  return r.sort((x,y)=>y[0]-x[0]).slice(0,3)}

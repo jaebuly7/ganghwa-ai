@@ -59,6 +59,8 @@ footer{color:var(--sub);font-size:16px;padding-bottom:36px}footer a{color:inheri
 <footer>동파 안내는 <a href="https://www.incheon.go.kr/water/WA020101/2062665">인천시 상수도사업본부 안내</a>와 강화 수리 현장 경험을 함께 정리했습니다. 기온은 <a href="https://open-meteo.com/">Open-Meteo</a> 예보입니다. 점검 표시는 이 휴대폰에만 남습니다.</footer>
 <div id="toast" role="status"></div>
 <script>
+const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
+if(KK){const b=document.createElement("button");b.id="out";b.style.cssText="display:block;width:calc(100% - 32px);max-width:528px;margin:12px auto 0;background:#fff;color:#17262e;border:2px solid #17262e;border-radius:12px;padding:10px 14px;min-height:56px;text-align:center;font-size:18px;line-height:1.4;font-weight:700";b.textContent="소리와 카드 저장까지 쓰려면 눌러서 인터넷 창으로 여세요";b.onclick=openOut;document.querySelector("header").after(b)}
 const L={
 before:{n:"아직 안 얼었어요",d:"오늘 미리 점검하기",t:[
 ["계량기 통 안을 채우기","헌 옷이나 보온재로 빈틈없이 채웁니다. 안에 물이 고였거나 젖은 천이 있으면 먼저 빼세요."],
@@ -95,7 +97,7 @@ const save=(k,v)=>{try{localStorage.setItem(key(k),JSON.stringify(v))}catch{}};
 function go(h){if(location.hash.slice(1)===h)draw();else location.hash=h}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
 async function share(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("복사했어요. 카톡에 붙여 넣으세요.")}
-function speak(t){if(!window.speechSynthesis)return toast("이 휴대폰에서는 읽어 주기가 안 돼요.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}
+function speak(t){if(!window.speechSynthesis){if(KK)return openOut();return toast("이 창에서는 소리가 안 나요. 크롬이나 삼성 인터넷으로 열어 주세요.")}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}
 // n: 0~6 단계. 점검할수록 옷을 갖춰 입는다
 function house(n){const g=(k,s)=>n>=k?s:"",warm=n>=6;return `<svg xmlns="http://www.w3.org/2000/svg" class="house${n<2?" cold":""}" viewBox="0 0 400 300" role="img" aria-label="${warm?"따뜻하게 입고 웃는 집":n<2?"추위에 떠는 집":"겨울옷을 입는 중인 집"}">
 <g fill="#fff"><circle cx="38" cy="60" r="6"/><circle cx="92" cy="26" r="4"/><circle cx="352" cy="46" r="6"/><circle cx="374" cy="128" r="4"/><circle cx="24" cy="150" r="5"/></g>
@@ -134,7 +136,7 @@ hello(){const who=["어머니","아버지","이웃님"];let w=0;const msg=()=>`$
 card(){m.innerHTML=`<h1>겨울나기 카드</h1><p class="s">이름은 적지 않아도 돼요. 카드는 이 휴대폰에서만 만들어져요.</p><input type="text" id="nm" maxlength="10" aria-label="집 이름" placeholder="예) 양지마을 우리 집" style="margin-top:12px"><canvas id="cv" width="900" height="1100" role="img" aria-label="겨울나기 완료 카드"></canvas><button class="go" id="sh">카드 보내기</button><button class="go w" id="dl">사진으로 저장</button>`;
  const c=$("#cv"),x=c.getContext("2d"),im=new Image();const d=()=>{x.fillStyle="#d7ebf6";x.fillRect(0,0,900,1100);x.textAlign="center";x.fillStyle="#123245";const f='"Jua","Malgun Gothic",sans-serif';x.font="54px "+f;x.fillText($("#nm").value.trim()||"우리 집",450,120,820);x.font="92px "+f;x.fillText("겨울나기 준비 끝!",450,235,820);if(im.complete&&im.naturalWidth)x.drawImage(im,50,280,800,600);x.font="42px "+f;x.fillText("계량기 통, 한번 열어 보셨나요?",450,960,820);x.font="32px "+f;const t=new Date;x.fillText(`${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 강화에서`,450,1025,820)};
  im.onload=d;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(house(6).replace("<svg ",'<svg width="800" height="600" '));$("#nm").oninput=d;d();document.fonts&&document.fonts.load('54px "Jua"',"겨울나기").then(()=>$("#cv")&&d()).catch(()=>{});
- const blob=()=>new Promise(r=>c.toBlob(r,"image/png"));const dl=async()=>{const a=document.createElement("a");a.href=URL.createObjectURL(await blob());a.download="겨울나기카드.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast("사진으로 저장했어요.")};$("#dl").onclick=dl;
+ const blob=()=>new Promise(r=>c.toBlob(r,"image/png"));const dl=async()=>{if(KK)return openOut();const a=document.createElement("a");a.href=URL.createObjectURL(await blob());a.download="겨울나기카드.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast("사진으로 저장했어요.")};$("#dl").onclick=dl;
  $("#sh").onclick=async()=>{const f=new File([await blob()],"winter-card.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=="AbortError")dl()}}else dl()}}
 };
 function draw(){window.speechSynthesis&&speechSynthesis.cancel();const [p,...r]=decodeURIComponent(location.hash.slice(1)).split("/");(Object.hasOwn(P,p)?P[p]:P.home)(...r);document.getElementById("back").hidden=!p;scrollTo(0,0)}
