@@ -33,6 +33,8 @@ main{padding-top:14px;padding-bottom:40px;outline:0}
 .cell span{position:absolute;left:0;bottom:0;background:var(--rice);border-radius:0 12px 0 0;padding:2px 11px 1px 9px;font-weight:700;font-size:18px}
 .cell i{position:absolute;right:6px;top:6px;background:var(--kim);color:#fff;font-style:normal;font-size:16px;border-radius:8px;padding:0 8px;line-height:26px}
 .cell.no{border:3px dashed #76858b;background:none}.cell.no em{position:absolute;inset:14px 8px auto;font-style:normal;font-size:16px;text-align:center;color:#3d4a4f;line-height:1.35}
+.tab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.tab button{background:var(--rice);border-radius:12px;min-height:56px;text-align:center;font-weight:700;padding:6px 4px}.tab [aria-pressed=true]{background:var(--ink);color:#fff}
+.kd{display:inline-block;background:var(--kim);color:#fff;border-radius:7px;padding:0 9px;font-size:16px;font-weight:700;line-height:26px}.kd.c{background:var(--green)}
 .any{grid-column:1;grid-row:4/6;background:var(--kim);color:#fff;border-radius:14px;text-align:center;padding:8px 6px;width:100%}
 .any svg{display:block;width:82px;margin:0 auto 6px}.any b{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;font-size:23px;line-height:1.2;display:block}
 .any:hover{background:#97210f}
@@ -58,7 +60,7 @@ footer{font-size:16px;padding-bottom:36px}footer a{color:inherit}
 <body>
 <header><button id="back" hidden aria-label="뒤로 가기">← 뒤로</button><span class="b">현장 밥집 지도</span><button onclick="go('')">처음</button></header>
 <main id="m" tabindex="-1"></main>
-<footer>강화에서 집 고치는 사람이 2023~2026년에 직접 가서 먹고 <a href="https://blog.naver.com/jaebuly7">블로그</a>에 쓴 글을 AI와 함께 추렸습니다. 문을 닫았거나 메뉴가 바뀐 곳이 있을 수 있으니 가기 전에 확인하세요.</footer>
+<footer>강화에서 집 고치는 사람이 2023~2026년에 직접 가서 먹고 <a href="https://blog.naver.com/jaebuly7">블로그</a>에 쓴 글을 AI와 함께 추렸습니다. 2026년 12월에 문 닫은 곳을 뺐지만, 그 뒤에 바뀐 곳이 있을 수 있으니 가기 전에 확인하세요.</footer>
 <div id="toast" role="status"></div>
 <script>
 const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
@@ -67,27 +69,22 @@ const D=[["강화읍","장수삼계탕","223589073438","2024.9","삼계탕·누�
 ["강화읍","대산수산","223585333792","2024.9","왕새우 구이","강화에 많지 않은, 실내에서 편하게 먹는 새우집입니다. 저녁에는 조금 기다렸어요.","가족"],
 ["강화읍","모두애아침","223568508411","2024.9","불고기 파니니","치즈와 고기가 잔뜩 들어 있어 세 번이나 갔어요. 간판이 없으니 입간판을 잘 보세요.","혼자 별미"],
 ["강화읍","알미부대고기","223457525082","2024.5","부대찌개","겉은 허름해도 안은 깨끗하고 푸짐해요. 가 본 사람만 아는 집입니다. 갔을 때는 평일만 열었어요.","국물 든든"],
-["강화읍","루비로사","223433201262","2024.5","피자·파스타","혼자 피자 한 판을 먹고 왔어요. 끝부분까지 바삭합니다.","혼자 별미"],
 ["강화읍","강화옥 육갈탕","223413868513","2024.4","육갈탕·수육","갈빗대 두 대에 육개장 건더기까지 푸짐해요. 중앙시장 바로 옆입니다.","국물 든든"],
 ["강화읍","오가네국수","223389781351","2024.3","비빔국수·땡초김밥","새콤달콤한 비빔국수가 좋아요. 갔을 때는 아침부터 문을 열었습니다.","별미 혼자"],
 ["강화읍","조커피랩","223370257766","2024.3","커피","군청 직원들 사이에서 커피로 이름난 동네 카페입니다.","카페"],
 ["강화읍","하루정식","223353722235","2024.2","매일 바뀌는 정식","하루 40인분만 하는 백반집. 혼자라면 점심 손님이 빠지는 12시 40분 뒤가 편해요.","혼자 든든"],
 ["강화읍","자매샌드위치","223343966229","2024.2","샌드위치","재료가 신선하고 든든함도 오래가요. 꽃집을 같이 하는 집입니다.","별미 혼자"],
-["강화읍","에그우동","223306078828","2023.12","우동·덮밥","혼자 가도 부담 없고 양이 아주 넉넉해요.","혼자 별미"],
 ["강화읍","산촌","223262741916","2023.11","닭백숙·오리주물럭","식사 뒤 볶음밥을 꼭 드세요. 사장님 혼자 하셔서 먼저 전화하고 가는 게 좋아요.","가족 고기"],
 ["강화읍","진고개돈가스","223256446323","2023.11","돈가스·쭈꾸미덮밥","반찬이 자극적이지 않고 두루 맛있어요. 점심에는 손님이 몰립니다.","든든 혼자"],
 ["강화읍","도국","224508582619","2026.12","맑은곰탕","국물이 맑고 시원해요. 깍두기가 잘 익어 한 번 더 먹었어요. 재료가 떨어지면 닫습니다.","국물 혼자"],
 ["강화읍","먼치스 치즈스테이크","224511083645","2026.12","필리치즈스테이크","열 번 넘게 간 집이에요. 강화도에 오면 꼭 한번 가 보시라고 말하고 싶어요.","별미 혼자 반려동물"],
 ["강화읍","혜화담","224507802533","2026.12","빙수·강화섬쌀 떡","창가 자리에서 일하거나 공부하기 좋아서 종종 가는 떡카페입니다.","카페 혼자"],
 ["강화읍","봄봄스","223492390312","2024.6","오레오빙수·망고빙수","여러 번 간 빙수집이에요. 오레오빙수가 특히 좋았습니다.","카페"],
-["선원면","어썸그라운드","223355933665","2024.2","크림파스타·고르곤졸라피자","오래된 집인데 관리가 잘되어 깨끗해요.","별미 가족"],
 ["선원면","초록항아리","223437998245","2024.5","쌈밥","갖가지 쌈에 네 가지 쌈장. 부모님이 먼저 다녀와 추천해 주신 집입니다.","가족 든든"],
 ["선원면","찬우물숯불갈비","223521456996","2024.7","숯불갈비·국밥","근처 현장에서 일하면 국밥을 먹으러 종종 들러요.","고기 든든"],
 ["선원면","행복한밥집","223325682533","2024.1","한식뷔페","반찬을 마음껏 담는 집. 기대 없이 갔는데 맛도 괜찮았어요.","든든 혼자"],
 ["선원면","대영식당","223317415331","2024.1","백반","하루는 제육, 다음 날은 생선. 근처에서 일하면 자주 가는 백반집입니다.","든든"],
 ["선원면","황금정","223247556574","2023.10","감자탕","농사지은 재료로 반찬을 해요. 감자탕이 부드럽고 짜지 않았습니다.","국물 가족"],
-["불은면","송산갈비탕","223557255087","2024.8","삼겹살 세트·갈비탕","삼겹살 세트가 값에 비해 아주 푸짐해요.","고기 든든"],
-["불은면","풍경","223313728159","2024.1","가마솥 비빔밥","메뉴는 비빔밥 하나. 재료마다 정성이 보여요. 눌은밥까지 긁어먹었습니다.","혼자 든든"],
 ["불은면","돌멩이바베큐","223548965730","2024.8","캠핑식 바비큐","잔디밭에서 구워 먹는 곳. 아이나 강아지와 함께 가기 좋아요.","가족 고기 반려동물"],
 ["불은면","진보정","223276386997","2023.11","백반·제육","그 무렵 먹은 제육 중에 제일 맛있었던 듯해요. 값도 저렴했습니다.","든든"],
 ["길상면","장흥리식당","223383712875","2024.3","직화쭈꾸미","쭈꾸미가 탱글하고 질기지 않아요. 갔을 때는 낮 장사만 했습니다.","별미 든든"],
@@ -99,27 +96,24 @@ const D=[["강화읍","장수삼계탕","223589073438","2024.9","삼계탕·누�
 ["길상면","마레616","223242968181","2023.10","브런치","바다 풍경과 분위기가 좋아요. 둘이 세 가지를 시켰더니 양이 넉넉했어요.","카페 가족"],
 ["화도면","하하반점","223358779733","2024.2","불짬뽕","해산물과 채소가 신선하고 면도 알맞게 익어 흠잡을 곳이 없었어요.","국물 별미"],
 ["화도면","나들식당","223236576077","2023.10","백반","화도 현장에서 일하면 매번 가는 집. 반찬이 정말 많이 나와요.","든든 혼자"],
-["화도면","버거히어로","223356620195","2024.2","수제 버거","또 먹고 싶은 버거. 주말 아침에는 문 열기 전부터 기다리기도 해요.","별미 혼자"],
 ["화도면","내림","223530851712","2024.7","커피·빵","2층에서 바다가 잘 보여요. 빵도 맛있어서 종종 갑니다.","카페 가족"],
 ["양도면","초승달","223611941015","2024.10","김밥·케일주스","이렇게 부드러운 김밥은 처음이었어요. 재료가 떨어질 수 있으니 전화하고 가세요.","별미 카페"],
 ["내가면","한우명가","223376484974","2024.3","육회비빔밥·점심 식사","내가면에서 일하면 자주 가는 집. 푸짐하고 값도 비싸지 않아요.","든든 고기"],
 ["내가면","오스테리아 폰타나","223350549928","2024.2","파스타·리조또","요리사 한 분이 하는 이탈리아 식당. 갔을 때 중학생부터 들어갈 수 있었어요.","별미"],
 ["내가면","카페인분재","223350009619","2024.2","굴뚝빵·커피","분재를 구경하며 쉬는 카페. 석모도 가는 길에 있어요.","카페 가족"],
-["내가면","그곳가","223274009612","2023.11","콩비지","콩비지가 고소하고 깔끔해요.","국물 든든"],
 ["하점면","황금반점","223547042847","2024.8","탕수육·짬뽕","탕수육을 꼭 드세요. 튀김옷이 알맞고 짬뽕에 채소가 많아요.","별미 가족"],
 ["하점면","해마루 양평해장국 2호점","223634568521","2024.10","내장탕","내장이 고소하고 질기지 않아 이틀 연속 갔어요.","국물 든든"],
 ["하점면","양하뜰","223270111234","2023.11","부대찌개·뼈해장국","이강리 근처에서 일하면 주로 여기서 먹어요. 육수를 더해 라면까지.","국물 든든"],
 ["하점면","흑염소 소탕작전","223242941577","2023.10","흑염소탕","냄새도 안 나고 질기지 않아요. 기운 내고 싶을 때 가는 집입니다.","국물 든든"],
-["하점면","스마일캠핑식당","223499257926","2024.7","바비큐","밤에 가면 분위기가 더 좋아요. 아이나 강아지와 함께 가기 좋은 곳입니다.","가족 고기 반려동물"],
-["하점면","미소짓는고기카페","223472672673","2024.6","숙성 돼지고기·육회","고기 냄새가 옷에 거의 안 배어요. 육회도 정말 맛있었습니다.","고기 가족"],
 ["양사면","카페하네","223247586993","2023.10","수제청 음료·다쿠아즈","음료와 디저트를 직접 만들어요. 잔디 마당도 넓습니다.","카페 가족"],
 ["송해면","푸른언덕","223542485758","2024.8","제육·생선 백반","반찬이 열 가지 넘게 나와요. 현장 다니는 분도, 동네 분도 많이 옵니다.","든든"],
 ["송해면","트레토르 에이취","223239354074","2023.10","커피·스무디","안을 예쁘게 꾸민 카페. 저녁에는 한적해서 좋았어요.","카페"],
-["삼산면","산내들식당","223268881126","2023.11","닭볶음탕","칼칼하고 깊은 맛. 같이 일하던 목수분들이 감탄했어요.","가족 든든"],
-["삼산면","또바기식당","223481393973","2024.6","백반·삼겹살","반찬과 국이 맛있고 고기 양도 넉넉해요.","든든 고기"]].map(a=>({t:a[0],n:a[1],id:a[2],d:a[3],m:a[4],s:a[5],k:a[6].split(" ")}));
+["삼산면","산내들식당","223268881126","2023.11","닭볶음탕","칼칼하고 깊은 맛. 같이 일하던 목수분들이 감탄했어요.","가족 든든"]].map(a=>({t:a[0],n:a[1],id:a[2],d:a[3],m:a[4],s:a[5],k:a[6].split(" "),c:a[6].split(" ").includes("카페")}));
+const ASK=["223317415331","223276386997","223247556574","223268881126"];// 2026년 12월에 영업 여부를 확인하지 못한 집
+let V="";const inV=p=>!V||(V==="카페")===p.c,view=v=>{V=v;const y=scrollY;draw();scrollTo(0,y)};
 const BOX="교동면 양사면 송해면 삼산면 하점면 강화읍 서도면 내가면 선원면 양도면 불은면 화도면 길상면".split(" ");
 const K={"든든":"일하다 든든하게","혼자":"혼자 먹기 편한 곳","국물":"뜨끈한 국물","고기":"고기 굽는 날","별미":"면·빵·별미","가족":"가족과 함께","카페":"쉬어 가는 카페","반려동물":"강아지와 함께"};
-const COVER={"강화읍":"224508582619","선원면":"223437998245","불은면":"223313728159","길상면":"223279341647","화도면":"223358779733","양도면":"223611941015","내가면":"223376484974","하점면":"223270111234","양사면":"223247586993","송해면":"223542485758","삼산면":"223268881126"};
+const COVER={"강화읍":"224508582619","선원면":"223437998245","불은면":"223548965730","길상면":"223279341647","화도면":"223358779733","양도면":"223611941015","내가면":"223376484974","하점면":"223270111234","양사면":"223247586993","송해면":"223542485758","삼산면":"223268881126"};
 const $=s=>document.querySelector(s),m=$("#m");
 const h=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const get=k=>{try{return JSON.parse(localStorage.getItem("gh-bap-"+k))||[]}catch(e){return[]}};
@@ -130,27 +124,29 @@ async function share(t){if(navigator.share){try{await navigator.share({text:t});
 const here=()=>location.href.split("#")[0];
 const go=x=>{location.hash=x};
 const face=`<svg viewBox="0 0 100 84" aria-hidden="true"><path d="M22 14h56v12H22z" fill="#8f9ba0"/><rect x="6" y="20" width="88" height="58" rx="15" fill="#e3e9eb"/><rect x="13" y="27" width="74" height="44" rx="9" fill="#fffdf6"/><circle cx="35" cy="45" r="4.5" fill="#2a1c12"/><circle cx="65" cy="45" r="4.5" fill="#2a1c12"/><path d="M41 54q9 9 18 0" fill="none" stroke="#2a1c12" stroke-width="3.6" stroke-linecap="round"/><circle cx="50" cy="35" r="5" fill="#b52d1b"/></svg>`;
-const row=p=>`<button class="row" onclick="go('r/${p.id}')"><img loading="lazy" src="img/${p.id}.jpg" alt=""><span><b>${h(p.n)}</b><small>${h(p.m)}</small><small>${p.t}${get("went").includes(p.id)?" · 가 봤어요":""}</small></span></button>`;
+const kd=p=>`<span class="kd${p.c?" c":""}">${p.c?"카페":"식당"}</span>`;
+const row=p=>`<button class="row" onclick="go('r/${p.id}')"><img loading="lazy" src="img/${p.id}.jpg" alt=""><span><b>${h(p.n)}</b><small>${h(p.m)}</small><small>${kd(p)} ${p.t}${get("went").includes(p.id)?" · 가 봤어요":""}</small></span></button>`;
 const mineRow=(x,i)=>`<div class="card"><b class="b" style="font-size:22px">${h(x.n)}</b><p>${h(x.m)}</p><p>${h(x.s)}</p><small>${h(x.t)} · ${x.f?"이웃이 보낸 추천":"내가 쓴 추천"}</small><button class="del" onclick="del(${i})">지우기</button></div>`;
 function del(i){const a=get("mine");a.splice(i,1);set("mine",a);draw()}
 const P={
 home(){const went=get("went"),mine=get("mine"),full=BOX.filter(t=>D.some(p=>p.t===t&&went.includes(p.id))||mine.some(x=>x.t===t&&!x.f)).length;
 return `<h1>오늘은 어디서<br>밥 드실래요?</h1><p class="s">강화 어디서 일하든 밥은 먹어야 하니까요. 집 고치러 다니며 먹은 밥집을 도시락에 담았습니다.</p>
-<div class="box">${BOX.map(t=>{const n=D.filter(p=>p.t===t).length,e=mine.filter(x=>x.t===t).length;
+<div class="tab" role="group" aria-label="보고 싶은 곳">${[["","모두"],["식당","식당"],["카페","카페"]].map(([v,l])=>`<button aria-pressed="${V===v}" onclick="view('${v}')">${l} ${D.filter(p=>!v||(v==="카페")===p.c).length}곳</button>`).join("")}</div>
+<div class="box">${BOX.map(t=>{const a=D.filter(p=>p.t===t&&inV(p)),n=a.length,e=V?0:mine.filter(x=>x.t===t).length,im=a.some(p=>p.id===COVER[t])?COVER[t]:a[0]&&a[0].id;
 const pos={"양도면":"grid-column:2;grid-row:4","불은면":"grid-column:3;grid-row:4","화도면":"grid-column:2;grid-row:5","길상면":"grid-column:3;grid-row:5"}[t]||"";
-return n||e?`<button class="cell" style="${pos}" onclick="go('t/${t}')" aria-label="${t} 밥집 ${n+e}곳">${COVER[t]?`<img src="img/${COVER[t]}.jpg" alt="">`:""}<span>${t}</span><i>${n+e}곳</i></button>`:`<button class="cell no" onclick="go('add/${t}')" aria-label="${t}은 비어 있어요. 아는 밥집 알려 주기"><em>아는 집<br>있나요?</em><span>${t}</span></button>`}).join("")}
+return n||e?`<button class="cell" style="${pos}" onclick="go('t/${t}')" aria-label="${t} ${V||"밥집"} ${n+e}곳">${im?`<img src="img/${im}.jpg" alt="">`:""}<span>${t}</span><i>${n+e}곳</i></button>`:`<button class="cell no" onclick="go('add/${t}')" aria-label="${t}은 비어 있어요. 아는 ${V||"밥집"} 알려 주기"><em>아는 ${V||"집"}<br>있나요?</em><span>${t}</span></button>`}).join("")}
 <button class="any" onclick="pick()">${face}<b>아무거나<br>골라 줘!</b></button></div>
 <p class="s">강화 지도를 도시락 모양으로 쉽게 그렸어요. 위쪽이 북쪽입니다.${full?` <b>지금까지 13칸 중 ${full}칸을 맛봤어요.</b>`:""}</p>
 <h2>무엇이 당기세요?</h2><div class="chips">${Object.keys(K).map(k=>`<button onclick="go('k/${k}')">${K[k]}</button>`).join("")}</div>
 <h2>우리 동네 밥집도 알려 주세요</h2><p>추천을 쓰면 링크가 만들어집니다. 받은 사람이 열면 그 사람 도시락에도 담겨요.</p><button class="go r" onclick="go('add')">아는 밥집 추천하기</button>
 ${mine.length?`<h2>모인 추천</h2>`+mine.map(mineRow).join(""):""}`},
 t(t){const a=D.filter(p=>p.t===t),x=get("mine");
-return `<h1>${h(t)} 밥집</h1>${a.length?`<button class="go r" onclick="pick('${h(t)}')">이 동네에서 골라 줘!</button>`:""}${a.map(row).join("")}${x.map((y,i)=>y.t===t?mineRow(y,i):"").join("")}<button class="go w" onclick="go('add/${h(t)}')">${h(t)}에 아는 집 추천하기</button>`},
+const g=(c,l)=>{const b=a.filter(p=>p.c===c);return b.length?`<h2>${l} ${b.length}곳</h2>`+b.map(row).join(""):""},f=g(false,"식당"),c=g(true,"카페");return `<h1>${h(t)} 밥집</h1>${a.length?`<button class="go r" onclick="pick('${h(t)}')">이 동네에서 골라 줘!</button>`:""}${V==="카페"?c+f:f+c}${x.map((y,i)=>y.t===t?mineRow(y,i):"").join("")}<button class="go w" onclick="go('add/${h(t)}')">${h(t)}에 아는 집 추천하기</button>`},
 k(k){const a=D.filter(p=>p.k.includes(k));return `<h1>${K[k]}</h1><button class="go r" onclick="pick('${k}')">이 중에서 골라 줘!</button>${a.map(row).join("")}`},
 r(id){const p=D.find(x=>x.id===id),w=get("went").includes(id);
 const msg=`오늘 여기 어때요?\n${p.n} (강화 ${p.t})\n추천: ${p.m}\n"${p.s}"\n\n현장 밥집 지도에서 보기\n${here()}#r/${id}`;P.msg=msg;
 return `<img class="big" src="img/${id}.jpg" alt="${h(p.n)} 사진"><h1 style="margin-top:14px">${h(p.n)}</h1>
-<div class="card"><p>${h(p.s)}</p></div><dl class="card"><dt>추천 음식</dt><dd>${h(p.m)}</dd><dt>동네</dt><dd>${p.t}</dd><dt>블로그에 쓴 때</dt><dd style="margin:0">${p.d.replace(".","년 ")}월</dd></dl>
+<div class="card"><p>${h(p.s)}</p></div>${ASK.includes(id)?`<div class="card"><p><b>아직 영업하는지 확인하지 못했어요.</b> 가기 전에 꼭 전화나 지도로 확인해 주세요.</p></div>`:""}<dl class="card"><dt>추천 음식</dt><dd>${h(p.m)}</dd><dt>동네</dt><dd>${p.t} ${kd(p)}</dd><dt>블로그에 쓴 때</dt><dd style="margin:0">${p.d.replace(".","년 ")}월</dd></dl>
 <button class="go r" onclick="share(P.msg)">같이 가자고 보내기</button>
 <a class="go" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent("강화 "+p.n)}">길 찾기·영업 확인 (네이버 지도)</a>
 <button class="go w${w?" on":""}" aria-pressed="${w}" onclick="went('${id}')">${w?"가 봤어요 ✓":"가 봤으면 눌러 주세요"}</button>
@@ -169,7 +165,7 @@ function put(x){const a=get("mine");if(!a.some(y=>y.t===x.t&&y.n===x.n&&y.s===x.
 function save(e){e.preventDefault();const x=clean(Object.fromEntries(new FormData(e.target)));if(!x)return toast("빈칸을 채워 주세요.");put(x);P.out=x;go("done")}
 function take(){put({...P.in,f:1});toast("도시락에 담았어요.");go("")}
 function went(id){let a=get("went");a=a.includes(id)?a.filter(x=>x!==id):[...a,id];set("went",a);const y=scrollY;draw();scrollTo(0,y)}
-let busy;function pick(w){if(busy)return;P.last=w;let a=D.filter(p=>!w||p.t===w||p.k.includes(w));if(a.length>1)a=a.filter(p=>location.hash!=="#r/"+p.id);if(!a.length)return;
+let busy;function pick(w){if(busy)return;P.last=w;let a=D.filter(p=>w?p.t===w||p.k.includes(w):inV(p));if(a.length>1)a=a.filter(p=>location.hash!=="#r/"+p.id);if(!a.length)return;
 const p=a[Math.random()*a.length|0];if(matchMedia("(prefers-reduced-motion:reduce)").matches){go("r/"+p.id);return}
 busy=1;m.innerHTML=`<div style="text-align:center;padding-top:90px"><div class="spin" style="width:190px;margin:0 auto">${face}</div><h1 style="margin-top:22px">도시락 여는 중…</h1></div>`;scrollTo(0,0);new Image().src=`img/${p.id}.jpg`;
 setTimeout(()=>{busy=0;location.hash==="#r/"+p.id?draw():go("r/"+p.id)},900)}
