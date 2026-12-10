@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이웃 자랑 상장</title>
+<meta name="description" content="고마운 이웃에게 상장을 드려요">
+<meta property="og:title" content="이웃 자랑 상장">
+<meta property="og:description" content="고마운 이웃에게 상장을 드려요">
+<meta property="og:image" content="https://jaebuly7.github.io/ganghwa-ai/award/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b3243b'/%3E%3Cpath d='M16 6l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#241d2c;--sub:#5d5566;--red:#b3243b;--green:#2c6a48;--line:#d5cfdb;--straw:#ead9a0;--tint:#f6f3f8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto;padding:12px 16px}
+header b{font:400 23px/1.2 "Song Myung",serif;flex:1}header button{min-height:46px;padding:8px 14px;border:0;border-radius:8px;background:var(--tint);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+main{max-width:560px;margin:0 auto;padding:0 16px 64px;outline:0}
+h1{font:400 33px/1.28 "Song Myung",serif;margin:22px 0 8px;text-wrap:balance}h2{font:400 25px/1.3 "Song Myung",serif;margin:40px 0 10px}
+p{margin:8px 0}.s{color:var(--sub)}
+.mat{display:block;width:100%;border-radius:4px}
+.hero{position:relative;margin:0 -16px}.hero .mat{border-radius:0}.hero .cert{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 3px 14px #3b2a1250}
+.cert{display:block;width:100%;background:#fffef9;box-shadow:0 1px 8px #241d2c33}
+.go,.opt{display:block;width:100%;font:inherit;text-align:left;cursor:pointer;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px;min-height:58px;text-decoration:none}
+.opt b{display:block;font-size:20px}.opt span{color:var(--sub);font-size:17px;display:block}
+.go{text-align:center;font-weight:700;font-size:19px}.go.r{background:var(--red);border-color:var(--red);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.two .opt{margin:0;font-weight:700;font-size:19px;min-height:68px}
+label{display:block;font-weight:700;margin-top:16px}label i{font-style:normal;font-weight:400;color:var(--sub);font-size:16px}
+input,select,textarea{display:block;width:100%;font:inherit;font-weight:400;color:var(--ink);background:#fff;border:1.5px solid #a79fb0;border-radius:8px;padding:12px 14px;margin-top:6px;min-height:54px}textarea{min-height:150px;resize:vertical}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2c6a48;outline-offset:2px}
+.row{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.row div{flex:1}.row b{display:block}.row small{color:var(--sub);font-size:16px}.row button{font:inherit;font-size:16px;border:0;background:var(--tint);border-radius:8px;min-height:46px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.roll{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit}.roll .in{display:block;height:150px;overflow:hidden;border-radius:75px;box-shadow:0 6px 18px #3b2a1240}.roll .in canvas{width:100%}.roll em{display:block;font-style:normal;font-weight:700;font-size:20px;color:var(--red);margin-top:18px}
+.open{animation:op .7s cubic-bezier(.2,.8,.3,1) both;transform-origin:top}@keyframes op{from{clip-path:inset(0 0 92% 0)}to{clip-path:inset(0 0 -5% 0)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;width:max-content}#toast.on{opacity:1;transform:translate(-50%,0)}
+footer{max-width:560px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-size:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><button id="back" hidden>← 뒤로</button><b>이웃 자랑 상장</b><button onclick="go('')">처음</button></header>
+<main id="m" tabindex="-1"></main>
+<footer>적은 이름과 글은 따로 모으지 않습니다. 이 휴대폰과 보낸 링크 안에만 들어 있어요. 상장은 이웃끼리 마음으로 주고받는 것이고, 공식 상장이 아닙니다.</footer>
+<div id="toast" role="status"></div>
+<script>
+const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
+// 종류: [이름, [상 이름, 상장 글]…]
+const A={
+near:["옆집 이웃",
+["눈길 쓸기 대장상","눈 온 아침이면 우리 집 앞까지 말없이 쓸어 주셨습니다. 빗자루 소리에 잠을 깨고도 기분이 참 좋았기에 이 상을 드립니다."],
+["담 너머 반찬상","“조금 남아서요” 하며 담 너머로 반찬을 건네주셨습니다. 남은 양이 아니었음을 이미 알고 있기에 이 상을 드립니다."],
+["택배 지킴이상","비 오는 날 문 앞에 놓인 우리 집 택배를 말없이 들여놓아 주셨습니다. 상자도 마음도 젖지 않았기에 이 상을 드립니다."],
+["동네 소식통상","장날도, 물 끊기는 날도, 누구네 강아지 집 나간 일도 가장 먼저 알려 주셨습니다. 덕분에 동네가 늘 가까웠기에 이 상을 드립니다."],
+["불 켜진 집 상","늦은 밤 골목에 켜진 그 집 불빛 덕분에 돌아오는 길이 무섭지 않았습니다. 불빛 하나도 고마울 수 있음을 알려 주셨기에 이 상을 드립니다."]],
+shop:["가게 사장님",
+["한 주걱 더 상","“많이 드세요” 하며 늘 한 주걱을 더 얹어 주셨습니다. 배보다 마음이 먼저 불렀기에 이 상을 드립니다."],
+["늘 먹던 걸로 상","몇 번 가지 않았는데 늘 먹던 것을 기억해 주셨습니다. 그날부터 단골이 되기로 마음먹었기에 이 상을 드립니다."],
+["비 피하는 처마상","갑자기 비가 오던 날, 아무것도 사지 않은 저에게 의자를 내주셨습니다. 그날 비가 고마웠기에 이 상을 드립니다."],
+["지름길 안내상","길만 여쭈었는데 지름길과 밥집과 노을 좋은 자리까지 알려 주셨습니다. 지도보다 정확하고 다정하였기에 이 상을 드립니다."],
+["동네 사랑방상","물건을 사러 갔다가 이야기를 더 많이 담아 왔습니다. 가게 문이 열려 있어 동네가 환하기에 이 상을 드립니다."]],
+elder:["동네 어르신",
+["무릎 일기예보상","“무릎이 쑤시는 걸 보니 비가 오겠다” 하신 날에는 우산을 챙겼습니다. 그 예보가 늘 든든하였기에 이 상을 드립니다."],
+["고구마 보따리상","빈손으로 인사드리러 갔다가 두 손 가득 들고 나왔습니다. 보따리보다 마음이 더 무거웠기에 이 상을 드립니다."],
+["텃밭 박사상","언제 심고 언제 거두는지 책보다 먼저 알려 주셨습니다. 제 텃밭에서도 무언가 자라났기에 이 상을 드립니다."],
+["옛이야기 보물상","이 길이 예전에는 어떤 길이었는지 들려주셨습니다. 그 뒤로 같은 길이 다르게 보였기에 이 상을 드립니다."],
+["먼저 인사상","처음 이사 온 저에게 먼저 “어디서 오셨소” 하고 말을 걸어 주셨습니다. 그날부터 이곳이 우리 동네가 되었기에 이 상을 드립니다."]],
+fam:["부모님과 가족",
+["밥 먹었냐 상","전화 첫마디가 늘 “밥 먹었냐”였습니다. 그 말이 사랑한다는 뜻이었음을 이제는 알기에 이 상을 드립니다."],
+["괜찮다 상","“나는 괜찮다”라고 참 많이도 말씀하셨습니다. 늘 괜찮지만은 않으셨음을 알고 있기에 이 상을 드립니다."],
+["냉장고 채우기상","다녀가신 날이면 냉장고 문이 잘 닫히지 않았습니다. 한 달을 든든하게 살았기에 이 상을 드립니다."],
+["잔소리 명인상","같은 말씀을 해마다 새롭게 들려주셨습니다. 돌아보니 거의 다 맞는 말씀이었기에 이 상을 드립니다."],
+["마중 나온 상","늦은 시간에도 늘 데리러 나와 주셨습니다. 멀리서 보이던 그 모습이 가장 반가웠기에 이 상을 드립니다."]],
+pal:["친구",
+["같이 기다리기상","버스를 놓친 날, 다음 버스가 올 때까지 옆에 있어 주었습니다. 그날은 버스가 늦게 와도 좋았기에 이 상을 드립니다."],
+["마지막 한 점 양보상","접시에 남은 마지막 한 점을 말없이 밀어 주었습니다. 그것이 얼마나 큰 일인지 알기에 이 상을 드립니다."],
+["끝까지 들어 주기상","했던 이야기를 또 해도 처음 듣는 얼굴로 들어 주었습니다. 집에 가는 길이 가벼웠기에 이 상을 드립니다."],
+["바로 나와 상","“지금 나올래?” 한마디에 정말로 나와 주었습니다. 이유를 묻지 않아서 더 고마웠기에 이 상을 드립니다."],
+["다리 건너 온 상","강화까지 먼 길을 마다하지 않고 다리를 건너와 주었습니다. 반가움이 길 막힘보다 컸기에 이 상을 드립니다."]],
+work:["동네에서 일하는 분",
+["기다려 준 버스상","뛰어오는 저를 보고 버스 문을 닫지 않고 기다려 주셨습니다. 그 몇 초로 하루가 좋아졌기에 이 상을 드립니다."],
+["비 오는 날 배달상","비바람이 치던 날에도 물건을 젖지 않게 전해 주셨습니다. 정작 본인은 다 젖으셨음을 보았기에 이 상을 드립니다."],
+["새벽 골목상","모두 잠든 시간에 골목을 깨끗하게 해 주셨습니다. 아침마다 동네가 새것 같았기에 이 상을 드립니다."],
+["고장 해결사상","아무리 해도 안 되던 것을 오시자마자 고쳐 주셨습니다. 그날 저녁이 아주 편안했기에 이 상을 드립니다."],
+["웃는 창구상","몇 번을 다시 여쭈어도 웃으며 알려 주셨습니다. 어려운 일이 어렵지 않았기에 이 상을 드립니다."]],
+pet:["동네 고양이와 강아지",
+["골목 순찰상","날마다 같은 시간에 골목을 한 바퀴 돌며 이상이 없는지 살폈습니다. 월급도 없이 성실하였기에 이 상을 드립니다."],
+["꼬리 인사상","누가 지나가도 차별 없이 꼬리를 흔들어 주었습니다. 동네에서 가장 먼저 반겨 주었기에 이 상을 드립니다."],
+["낮잠 모범상","볕 좋은 자리를 찾아내 온몸으로 쉬는 법을 보여 주었습니다. 보는 사람까지 느긋해졌기에 이 상을 드립니다."],
+["산책 동무상","비가 와도 눈이 와도 같이 걷자고 해 주었습니다. 덕분에 제가 더 튼튼해졌기에 이 상을 드립니다."],
+["모르는 척 안기기상","관심 없는 척하다가 힘든 날에는 슬그머니 옆에 앉아 주었습니다. 그 온기를 기억하기에 이 상을 드립니다."]],
+me:["오늘의 나",
+["오늘도 나간 상","이불 밖이 추운 줄 알면서도 오늘 문을 열고 나갔습니다. 그것만으로 이미 큰일을 하였기에 이 상을 드립니다."],
+["잘 참았다 상","하고 싶은 말을 세 번 삼키고 한 번 웃었습니다. 아무도 모르지만 나는 알기에 이 상을 드립니다."],
+["혼자 밥상 차린 상","혼자 먹는 밥도 그릇에 예쁘게 담아 먹었습니다. 스스로를 손님처럼 대접하였기에 이 상을 드립니다."],
+["다시 해 본 상","한 번 안 된 일을 다시 해 보았습니다. 잘되었는지와 상관없이 다시 했다는 것이 대단하기에 이 상을 드립니다."],
+["잘 쉬었다 상","할 일이 남았는데도 용감하게 쉬었습니다. 쉬는 것도 일이라는 것을 보여 주었기에 이 상을 드립니다."]]};
+const TOWN="강화읍 선원면 불은면 길상면 화도면 양도면 내가면 하점면 양사면 송해면 교동면 삼산면 서도면".split(" ");
+const m=document.getElementById("m"),$=s=>m.querySelector(s);
+const h=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const load=k=>{try{const a=JSON.parse(localStorage.getItem("gh-award-"+k));return Array.isArray(a)?a:[]}catch{return[]}};
+const save=(k,v)=>{try{localStorage.setItem("gh-award-"+k,JSON.stringify(v.slice(-100)))}catch{}};
+const go=x=>{location.hash.slice(1)===x?draw():location.hash=x};
+function toast(s){const t=document.getElementById("toast");t.textContent=s;t.className="on";clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",2800)}
+async function share(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("복사했어요. 카톡에 붙여 넣으세요.")}
+// 상장 내용: t 상 이름, b 글, to 받는 분, w 동네, f 주는 사람, d 날짜
+const cut=(s,n)=>String(s??"").replace(/\s+/g," ").trim().slice(0,n);
+function clean(x){if(!x||typeof x!=="object")return;const o={t:cut(x.t,16),b:cut(x.b,160),to:cut(x.to,12),w:TOWN.includes(x.w)?x.w:"",f:cut(x.f,12),d:/^\d{4}-\d{1,2}-\d{1,2}$/.test(x.d)?x.d:today()};return o.t&&o.b&&o.to?o:undefined}
+function today(){const d=new Date;return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+const enc=x=>{const u=new TextEncoder().encode(JSON.stringify([x.t,x.b,x.to,x.w,x.f,x.d]));let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const dec=s=>{try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));return clean({t:a[0],b:a[1],to:a[2],w:a[3],f:a[4],d:a[5]})}catch{}};
+const link=x=>location.href.split("#")[0]+"#got/"+enc(x);
+/* 화문석: 왕골 한 올이 한 칸 */
+const C={_:"#ead9a0",r:"#b3243b",g:"#2c6a48",p:"#5b3a7a",o:"#d98a2b"};
+const M=[["......g......",".....ggg.....","....g.r.g....","...g.rrr.g...","..g.rr.rr.g..",".g.rr.o.rr.g.","gg.r.ooo.r.gg",".g.rr.o.rr.g.","..g.rr.rr.g..","...g.rrr.g...","....g.r.g....",".....ggg.....","......g......"],
+["p.....p.....p",".p...p.p...p.","..p.p...p.p..","...p..r..p...","..p..rrr..p..",".p..rr.rr..p.","p..rr.o.rr..p",".p..rr.rr..p.","..p..rrr..p..","...p..r..p...","..p.p...p.p..",".p...p.p...p.","p.....p.....p"],
+["......r......","..gg..r..gg..",".gppg.r.gppg.",".gpppgrgpppg.","..gpppgpppg..","...ggpopgg...","rrr..ooo..rrr","...ggpopgg...","..gpppgpppg..",".gpppgrgpppg.",".gppg.r.gppg.","..gg..r..gg..","......r......"]];
+function weave(x,i,j,s,c,ox=0,oy=0){const X=ox+i*s,Y=oy+j*s;x.fillStyle=c;x.fillRect(X,Y,s+.5,s+.5);x.fillStyle=(i*7+j*13)%5<2?"#ffffff22":"#3b2a1214";x.fillRect(X,Y,s+.5,s+.5);x.fillStyle="#3b2a1230";x.fillRect(X,Y,Math.max(1,s*.12),s+.5);if((i+j)%2)x.fillRect(X,Y,s+.5,Math.max(1,s*.1))}
+function mat(cv,n,cols=6,rows=4){const T=15,s=8;cv.width=cols*T*s;cv.height=rows*T*s;const x=cv.getContext("2d");for(let j=0;j<rows*T;j++)for(let i=0;i<cols*T;i++){const k=(j/T|0)*cols+(i/T|0),a=i%T-1,b=j%T-1,ch=k<n&&a>=0&&b>=0&&a<13&&b<13?M[(k+(k/cols|0))%3][b][a]:".";weave(x,i,j,s,C[ch]||C._)}}
+const F1='"Song Myung","Batang","Nanum Myeongjo",serif';
+function lines(x,t,w){const o=[];let l="";for(const k of t.split(" ")){let n=l?l+" "+k:k;if(x.measureText(n).width<=w){l=n;continue}if(l)o.push(l);l=k;while(x.measureText(l).width>w){let q=l.length-1;while(q>1&&x.measureText(l.slice(0,q)).width>w)q--;o.push(l.slice(0,q));l=l.slice(q)}}if(l)o.push(l);return o}
+function fit(x,t,w,s){do x.font=s+"px "+F1;while(x.measureText(t).width>w&&(s-=2)>20);return s}
+function cert(cv,d){const W=cv.width=900,H=cv.height=1250,x=cv.getContext("2d"),s=9;x.fillStyle="#fffef9";x.fillRect(0,0,W,H);
+const ni=W/s,nj=H/s|0;for(let j=0;j<=nj;j++)for(let i=0;i<ni;i++){const e=Math.min(i,j,ni-1-i,nj-j);if(e>7)continue;const hz=Math.min(j,nj-j)<=Math.min(i,ni-1-i),u=((hz?i:j)%14+14)%14-7,v=e-3.5,a=Math.abs(u)+Math.abs(v)*1.6;weave(x,i,j,s,e===0||e===7?C.r:a<2.2?C.o:a<4?C.r:a<5.6?C._:a<6.8?C.g:C._)}
+x.strokeStyle="#b3243b";x.lineWidth=2;x.strokeRect(92,92,W-184,H-184);
+x.fillStyle="#241d2c";x.textBaseline="alphabetic";x.textAlign="center";x.font="112px "+F1;x.fillText("상",350,240);x.fillText("장",550,240);
+x.fillStyle="#b3243b";fit(x,d.t,600,58);x.fillText(d.t,W/2,352);
+x.fillStyle="#241d2c";x.textAlign="right";let y=446;if(d.w){x.font="34px "+F1;x.fillText(d.w,760,y);y+=56}fit(x,d.to,560,48);x.fillText(d.to,760,y);
+x.textAlign="left";let z=45,L;do{x.font=z+"px "+F1;L=lines(x,d.b,620)}while(L.length*z*1.62>375&&(z-=1)>24);for(let w=610;w>380;w-=10){const q=lines(x,d.b,w);if(q.length>L.length)break;L=q}y=(y+950)/2-(L.length-1)*z*.81+z*.35;const bx=(W-Math.max(...L.map(l=>x.measureText(l).width)))/2;for(const l of L){x.fillText(l,bx,y);y+=z*1.62}
+x.textAlign="center";const[Y,Mo,D]=d.d.split("-");x.font="36px "+F1;x.fillText(`${Y}년 ${+Mo}월 ${+D}일`,W/2,1010);
+const f=d.f?`${d.f} 드림`:"고마운 마음을 담아";fit(x,f,500,46);const w=x.measureText(f).width;x.fillText(f,W/2-34,1096);
+const q=Math.min(W/2-34+w/2+18,690);x.save();x.translate(q+42,1078);x.rotate(-.05);x.strokeStyle=x.fillStyle="#c01f2e";x.lineWidth=5;x.strokeRect(-40,-40,80,80);x.font="33px "+F1;x.fillText("고마",0,-5);x.fillText("운인",0,30);x.restore()}
+async function paint(cv,d){cert(cv,d);try{await document.fonts.load('40px "Song Myung"',"상장년월일드림고마운인"+d.t+d.b+d.to+d.w+d.f);cert(cv,d)}catch{}}
+let S={};// 지금 만드는 상장
+const SAMPLE={t:"눈길 쓸기 대장상",b:A.near[1][1],to:"옆집 아저씨",w:"강화읍",f:"앞집 이웃",d:today()};
+const blob=c=>new Promise(r=>c.toBlob(r,"image/png"));
+async function keep(c){if(KK)return openOut();const a=document.createElement("a");a.href=URL.createObjectURL(await blob(c));a.download="이웃자랑상장.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast("사진으로 저장했어요.")}
+async function pic(c){if(KK)return openOut();const f=new File([await blob(c)],"award.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=="AbortError")keep(c)}}else keep(c)}
+function put(k,x){const a=load(k);if(!a.some(y=>enc(y)===enc(x))){a.push(x);save(k,a)}}
+const list=(k,n)=>{const a=load(k).map(clean).filter(Boolean);return a.length?`<h2>${n}</h2>`+a.map((x,i)=>`<div class="row"><div><b>${h(x.t)}</b><small>${k==="gave"?h(x.to)+"께 드렸어요":x.f?h(x.f)+"에게 받았어요":"받은 상장"}</small></div><button onclick="go('see/${enc(x)}')">보기</button><button onclick="del('${k}',${i})" aria-label="${h(x.t)} 지우기">지우기</button></div>`).reverse().join(""):""};
+function del(k,i){const a=load(k).map(clean).filter(Boolean);a.splice(i,1);save(k,a);const y=scrollY;draw();scrollTo(0,y)}
+const P={
+""(){const n=load("gave").length;m.innerHTML=`<div class="hero"><canvas class="mat" id="mt" role="img" aria-label="화문석 ${Math.min(n,24)}칸이 짜였어요"></canvas><canvas class="cert" id="c" role="img" aria-label="눈길 쓸기 대장상 보기"></canvas></div>
+<h1>고마운 이웃에게<br>상장을 드려요</h1><p class="s">길 쓸어 준 옆집, 한 주걱 더 주는 사장님, 골목을 지키는 고양이까지. 평소에 못 한 고맙다는 말을 상장으로 보내 보세요.</p>
+<button class="go r" onclick="go('who')">상장 만들기</button><p class="s">${n?n<24?`지금까지 ${n}장을 드렸어요. 한 장 드릴 때마다 화문석이 한 칸씩 짜여요. 24장이면 한 장이 완성돼요.`:`${n}장을 드려 화문석 한 장을 다 짰어요!`:"상장을 한 장 드릴 때마다 위의 화문석이 한 칸씩 짜여요."}</p>${list("gave","내가 드린 상장")}${list("got","내가 받은 상장")}`;mat($("#mt"),n);paint($("#c"),SAMPLE)},
+who(){S={w:S.w,f:S.f};m.innerHTML=`<h1>누구를 자랑할까요?</h1><div class="two">${Object.entries(A).map(([k,a])=>`<button class="opt" onclick="go('why/${k}')">${a[0]}</button>`).join("")}</div>`},
+why(k){m.innerHTML=`<h1>무엇이 고마웠나요?</h1><p class="s">가장 비슷한 상을 골라 주세요. 글은 다음 화면에서 고칠 수 있어요.</p>${A[k].slice(1).map((a,i)=>`<button class="opt" onclick="go('make/${k}/${i+1}')"><b>${a[0]}</b><span>${a[1]}</span></button>`).join("")}<button class="opt" style="border-style:dashed" onclick="go('make/${k}/0')"><b>내가 직접 쓸래요</b><span>상 이름과 글을 마음대로 적어요</span></button>`},
+make(k,i){const a=+i?A[k][i]:["",""],last=S.k===k+i?S:{k:k+i,t:a[0],b:a[1],to:k==="me"?"오늘의 나":"",w:S.w||"",f:S.f||""};
+m.innerHTML=`<h1>상장을 채워 주세요</h1><form><label>받는 분 <i>별명도 좋아요</i><input name="to" maxlength="12" required placeholder="예) 옆집 아저씨" value="${h(last.to)}"></label><label>상 이름<input name="t" maxlength="16" required placeholder="예) 웃음소리 최고상" value="${h(last.t)}"></label><label>상장 글 <i id="n"></i><textarea name="b" maxlength="160" required placeholder="예) 힘든 날마다 큰 소리로 웃어 주셨습니다. 동네가 환해졌기에 이 상을 드립니다.">${h(last.b)}</textarea></label><label>동네 <i>안 골라도 돼요</i><select name="w"><option value="">고르지 않음</option>${TOWN.map(t=>`<option${t===last.w?" selected":""}>${t}</option>`).join("")}</select></label><label>드리는 사람 <i>안 적어도 돼요</i><input name="f" maxlength="12" placeholder="예) 앞집 이웃" value="${h(last.f)}"></label><p class="s">전화번호나 집 주소는 적지 마세요.</p><button class="go r">상장 보기</button></form>`;
+const f=$("form"),up=()=>{S={k:k+i,...Object.fromEntries(new FormData(f))};$("#n").textContent=S.b.length+" / 160"};f.oninput=up;up();f.onsubmit=e=>{e.preventDefault();up();const x=clean(S);if(!x)return toast("받는 분, 상 이름, 글을 채워 주세요.");go("see/"+enc(x))}},
+see(v){const x=dec(v);if(!x)return bad();m.innerHTML=`<h1>상장이 완성됐어요</h1><canvas class="cert" id="c" role="img" aria-label="${h(x.t)}. ${h(x.to)}. ${h(x.b)}"></canvas><button class="go r" id="a" style="margin-top:22px">카톡·문자로 보내기</button><button class="go" id="p">사진으로 보내기</button><button class="go" id="s">사진으로 저장</button><button class="go" id="e">글 고치기</button>`;
+const c=$("#c"),give=()=>put("gave",x);paint(c,x);$("#a").onclick=()=>{give();share(`${x.to}께 상장이 도착했어요!\n「${x.t}」\n\n눌러서 펼쳐 보세요\n${link(x)}`)};$("#e").onclick=()=>{S={k:"near0",...x};go("make/near/0")};$("#p").onclick=()=>{give();pic(c)};$("#s").onclick=()=>{give();keep(c)}},
+got(v){const x=dec(v);if(!x)return bad();m.innerHTML=`<div style="text-align:center"><h1>${h(x.to)}께<br>상장이 도착했어요</h1><button class="roll" id="r" style="margin-top:26px"><span class="in"><canvas class="mat" id="mt"></canvas></span><em>눌러서 펼쳐 보기</em></button></div>`;mat($("#mt"),24);
+$("#r").onclick=()=>{put("got",x);m.innerHTML=`<h1>축하드려요!</h1><div class="open"><canvas class="cert" id="c" role="img" aria-label="${h(x.t)}. ${h(x.to)}. ${h(x.b)}"></canvas></div><button class="go r" style="margin-top:22px" onclick="go('who')">나도 이웃에게 상장 드리기</button><button class="go" id="a">고맙다고 답하기</button><button class="go" id="s">사진으로 저장</button>`;const c=$("#c");paint(c,x);scrollTo(0,0);m.focus({preventScroll:true});$("#a").onclick=()=>share(`「${x.t}」 잘 받았어요. 덕분에 오늘 기분이 참 좋아요. 고맙습니다!`);$("#s").onclick=()=>keep(c)}}};
+function bad(){m.innerHTML=`<h1>상장을 펼치지 못했어요</h1><p class="s">링크가 잘렸을 수 있어요. 보낸 분께 다시 받아 주세요.</p><button class="go r" onclick="go('')">처음으로</button>`}
+function draw(){let[p,k,i]=location.hash.slice(1).split("/");if(!Object.hasOwn(P,p)||(/why|make/.test(p)&&!Object.hasOwn(A,k))||(p==="make"&&!(i==="0"||A[k][i]&&+i)))p="";document.getElementById("back").hidden=!p;P[p](k,i);scrollTo(0,0)}
+document.getElementById("back").onclick=()=>history.length>1?history.back():go("");
+if(KK){const b=document.createElement("button");b.className="go";b.style.cssText="width:calc(100% - 32px);max-width:528px;margin:0 auto 14px";b.textContent="사진 저장까지 쓰려면 눌러서 인터넷 창으로 여세요";b.onclick=openOut;document.querySelector("header").after(b)}
+addEventListener("hashchange",()=>{draw();m.focus({preventScroll:true})});draw();
+</script>
+</body>
+</html>
