@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고장 통역기</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="고장 통역기">
+<meta property="og:description" content="고장 난 곳을 누르면 기사님께 보낼 쪽지가 나와요">
+<meta property="og:url" content="https://jaebuly7.github.io/ganghwa-ai/fix/">
+<meta property="og:image" content="https://jaebuly7.github.io/ganghwa-ai/fix/og.jpg">
+<meta name="description" content="집 고장을 수리 기사가 바로 알아듣는 쪽지로 바꿔 드립니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#175a9c;--deep:#0e3d6d;--pale:#e4eefa;--yellow:#ffd84d;--note:#fff3c4;--ink:#17262e;--sub:#4c6068;--line:#b9cbdc;--red:#b3261e}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:70px}
+body{background:#fff;color:var(--ink);font:19px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,.hd{font-family:"Do Hyeon","Pretendard","Malgun Gothic",sans-serif;font-weight:400;line-height:1.25}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;text-align:left}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:var(--blue);color:#fff}
+header div{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 16px;min-height:58px}
+header .hd{font-size:25px;flex:1}
+header button{min-height:42px;padding:0 12px;border-radius:8px;background:var(--deep);color:#fff;font-size:17px}
+main{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:33px}
+h2{font-size:27px;margin:28px 0 10px}
+p.s{color:var(--sub);margin-top:6px}
+.house{display:block;width:100%;margin:14px 0 4px}
+.house g[data-a]{cursor:pointer}
+.house g[data-a]:hover .hit{fill:var(--yellow);fill-opacity:.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button,.opt{border:2px solid var(--blue);border-radius:12px;padding:13px 14px;min-height:60px;color:var(--deep);font-weight:700;background:#fff;line-height:1.35}
+.grid button:hover,.opt:hover{background:var(--pale)}
+.opt{display:block;width:100%;margin-top:10px}
+.danger{display:block;width:100%;margin-top:14px;padding:14px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;min-height:60px}
+.find{display:flex;gap:8px;margin-top:10px}
+.find input{flex:1;min-width:0}
+input,textarea,select{width:100%;border:2px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;min-height:54px}
+.go{display:block;width:100%;text-align:center;background:var(--blue);color:#fff;border-radius:12px;padding:15px;font-weight:700;min-height:60px;margin-top:12px}
+.find .go{width:auto;margin:0;padding:0 18px;min-height:54px}
+.go.y{background:var(--yellow);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two button{border:2px solid var(--line);border-radius:12px;padding:12px;min-height:56px;text-align:center;font-weight:700}
+fieldset{border:0;padding:0;margin-top:22px}
+legend,.lab{font-weight:700;margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);border-radius:12px;padding:9px 14px;min-height:50px}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.say,.tr{border-radius:16px;padding:15px 17px;position:relative;margin-top:14px}
+.say{background:var(--pale);margin-right:34px;border-bottom-left-radius:3px}
+.tr{background:var(--note);margin-left:34px;border-bottom-right-radius:3px}
+.say small,.tr small{display:block;font-size:16px;font-weight:700;color:var(--sub)}
+.tr p{font-weight:700}
+ul.ck{list-style:none;padding:0}
+ul.ck li{padding:10px 0 10px 34px;border-bottom:1px solid var(--line);position:relative}
+ul.ck li:before{content:"";position:absolute;left:4px;top:17px;width:16px;height:16px;border:2.5px solid var(--blue);border-radius:4px}
+ul.ck.num{counter-reset:n}ul.ck.num li:before{counter-increment:n;content:counter(n);border:0;width:auto;height:auto;top:10px;font-weight:700;color:var(--blue)}
+.warn{border:3px solid var(--red);color:#7a150f;border-radius:12px;padding:13px 15px;margin-top:16px;font-weight:700}
+pre{white-space:pre-wrap;font:inherit;font-size:17px;background:var(--note);border-radius:12px;padding:15px}
+dl div{padding:13px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:700;color:var(--deep);font-size:21px}
+dd{margin:0}
+.q{font-size:21px;font-weight:700;margin-top:10px}
+.opt.ok{background:#d9f0dd;border-color:#1e6b35;color:#124a23}.opt.no{background:#fbe1dd;border-color:var(--red);color:#7a150f}
+.big{font-family:"Do Hyeon","Malgun Gothic",sans-serif;font-size:54px;color:var(--blue);line-height:1.1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;width:max-content;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+footer{max-width:560px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-size:16px}
+.case{border:2px solid var(--line);border-radius:14px;margin-top:12px;padding:14px 16px}
+.case summary{cursor:pointer;font-weight:700;font-size:20px;list-style:none}.case summary::-webkit-details-marker{display:none}
+.case small{display:block;font-size:16px;color:var(--sub)}.why{display:block;color:var(--blue);font-size:17px;margin-top:4px}.case[open] .why{display:none}
+.case p{margin-top:10px}.case a{display:inline-block;margin-top:8px;color:var(--blue);font-weight:700}
+.case img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.ph1,.ph2{display:grid;gap:8px;margin-top:12px}.ph2{grid-template-columns:1fr 1fr}
+@media print{header,.np,footer,#toast{display:none!important}}
+</style>
+</head>
+<body>
+<header><div><button id="back" aria-label="뒤로 가기" hidden>← 뒤로</button><span class="hd">고장 통역기</span><button onclick="go('')">처음</button></div></header>
+<main id="m" tabindex="-1"></main>
+<footer>이 쪽지는 고장을 전달하기 위한 것이고 원인 진단이 아닙니다. 적은 내용은 이 휴대폰 밖으로 저장되거나 전송되지 않습니다.</footer>
+<div id="toast" role="status"></div>
+<script>
+// [손님 말, 기사님 말, 찍을 사진, 기다리는 동안 할 일, 주의, 찾기 낱말]
+const V="집 수도 잠그는 밸브(보통 계량기 옆)를 잠급니다";
+const ELEC="물이 전등이나 콘센트 근처에 있으면 만지지 마세요. 젖은 손으로 차단기를 만지지도 마세요.";
+const A={
+tap:{n:"수도꼭지·싱크대",s:[
+["꼭지를 잠가도 물이 똑똑 떨어져요","수전을 끝까지 잠가도 물이 계속 떨어집니다.",["수도꼭지 전체","물이 떨어지는 모습(짧은 영상)","꼭지 아래쪽 잠금 밸브"],["꼭지 아래에 작은 잠금 밸브가 있으면 잠가 둡니다","힘껏 돌려 잠그지 않습니다. 더 망가질 수 있어요"],"","똑똑 떨어 잠가도 꼭지 수전 찔찔"],
+["싱크대 밑이 축축해요","싱크대 아래 수납장 안쪽이 젖습니다. 물 들어오는 쪽인지 빠지는 쪽인지 확인이 필요합니다.",["싱크대 아래 안쪽 전체","가장 많이 젖은 곳 가까이"],["젖은 물건을 빼고 마른 수건을 깔아 둡니다","물을 틀 때만 젖는지, 안 써도 젖는지 봅니다"],"","싱크대 밑 아래 축축 젖 주방 부엌"],
+["물이 쫄쫄 나와요","수압이 약합니다. 한 곳만 그런지, 집 전체가 그런지 함께 적겠습니다.",["물이 나오는 모습(짧은 영상)","수도꼭지 끝부분"],["다른 수도도 약한지 틀어 봅니다","이웃집도 약한지 물어봅니다"],"","쫄쫄 약해 수압 졸졸 힘없"],
+["꼭지가 흔들리거나 헛돌아요","수전 몸통이 흔들리거나 손잡이가 헛돕니다.",["수도꼭지 전체","벽이나 싱크대에 붙은 부분"],["억지로 돌리지 않습니다","물이 새면 "+V],"","흔들 헛돌 덜렁 빠졌 손잡이"]]},
+toilet:{n:"변기",s:[
+["안 쓰는데도 물소리가 나요","변기 물통에서 변기 안으로 물이 계속 흐르는 것 같습니다.",["변기 전체","물통 뚜껑 연 안쪽","벽 쪽 잠금 밸브"],["벽 쪽 잠금 밸브를 잠가 둡니다","변기 주변 바닥이 젖었는지 봅니다"],"","변기 물소리 계속 쉬이 흐르 졸졸"],
+["물이 잘 안 내려가요","변기 배수가 느리거나 막혔습니다.",["변기 전체","바깥 맨홀이나 정화조 위치"],["물을 여러 번 내리지 않습니다. 넘칠 수 있어요","화장실 바닥 하수구도 느린지 봅니다"],"","변기 막혔 막힘 안내려 내려가 뚫어"],
+["변기 밑에서 물이 새요","변기와 바닥이 만나는 곳으로 물이 나옵니다.",["변기와 바닥 사이","벽 쪽 물 들어오는 호스"],["벽 쪽 잠금 밸브를 잠그고 사용을 멈춥니다","물을 내릴 때만 새는지 적어 둡니다"],"","변기 밑 바닥 새요 샌 젖"],
+["물통에 물이 안 차요","변기 물통에 물이 들어오지 않습니다.",["물통 뚜껑 연 안쪽","벽 쪽 잠금 밸브"],["벽 쪽 잠금 밸브가 열려 있는지 봅니다","다른 수도는 나오는지 봅니다"],"","변기 물통 안차 안채워 안나와"]]},
+drain:{n:"하수구·배수",s:[
+["물이 잘 안 빠져요","배수가 느립니다. 한 곳인지 여러 곳인지 함께 적겠습니다.",["물이 고인 모습","배수구 뚜껑과 안쪽","바깥 맨홀 위치"],["보이는 머리카락이나 찌꺼기만 걷어 냅니다","뚫는 약품을 썼다면 꼭 알려 주세요. 기사님이 다칠 수 있어요"],"","하수구 안빠져 막혔 막힘 고여 배수구 느려"],
+["물이 거꾸로 올라와요","하수가 역류합니다.",["물이 올라오는 곳","바깥 맨홀(열지 말고 위에서)"],["집 안에서 물 쓰는 것을 모두 멈춥니다","세탁기도 멈춥니다"],"더러운 물은 맨손으로 만지지 마세요.","거꾸로 올라와 역류 넘쳐 하수"],
+["하수구 냄새가 올라와요","배수구에서 냄새가 올라옵니다. 냄새 막는 부품 확인이 필요합니다.",["배수구 뚜껑 연 안쪽","싱크대 아래 배수 호스"],["오래 안 쓴 배수구라면 물을 한 바가지 부어 봅니다"],"머리가 아프거나 가스 냄새 같으면 밖으로 나가 신고하세요.","냄새 하수구 구린 악취 썩은"],
+["꿀렁꿀렁 소리가 나요","물이 빠질 때 배수관에서 꿀렁이는 소리가 납니다.",["소리 나는 곳(짧은 영상)"],["어디서 물을 쓸 때 소리가 나는지 적어 둡니다"],"","꿀렁 꼬르륵 소리 하수구 배수"]]},
+leak:{n:"천장·벽 물 샘",s:[
+["천장에서 물이 뚝뚝 떨어져요","천장에서 물이 떨어집니다.",["물이 떨어지는 곳","천장 전체","윗집이나 위층에 무엇이 있는지"],["물통을 받치고 물건을 치웁니다","윗집이 있으면 바로 알립니다",V],ELEC,"천장 뚝뚝 떨어 새요 덴조 윗집"],
+["천장에 얼룩이 번져요","천장에 물 얼룩이 생기고 커지고 있습니다.",["얼룩 가까이","방 전체에서 본 얼룩 위치"],["연필로 얼룩 가장자리를 표시하고 날짜를 적습니다","비 올 때 커지는지, 아무 때나 커지는지 봅니다"],ELEC,"천장 얼룩 번져 누렇 곰팡이"],
+["벽지가 젖고 들떠요","벽이 젖어 벽지가 들떴습니다. 벽 속 배관이나 바깥벽 확인이 필요합니다.",["젖은 벽 전체","벽 반대쪽(화장실인지 바깥인지)"],["가구를 벽에서 떼어 놓습니다","비 온 뒤에 심해지는지 적어 둡니다"],ELEC,"벽지 벽 젖 들떠 축축 곰팡이"],
+["물을 안 쓰는데 계량기가 돌아요","집 안 물을 모두 잠갔는데도 수도 계량기가 돕니다. 누수 탐지가 필요해 보입니다.",["계량기 숫자판(짧은 영상)","최근 수도요금 변화"],["변기 물소리가 나는지 먼저 들어 봅니다",V],"","계량기 돌아 수도세 수도요금 많이 누수"],
+["마당이 이유 없이 젖어 있어요","비가 안 왔는데 마당 한 곳이 계속 젖어 있습니다. 땅속 배관 확인이 필요합니다.",["젖은 곳 전체","가까운 수도나 맨홀 위치"],["물을 모두 잠그고 계량기가 도는지 봅니다","꺼진 땅은 밟지 않습니다"],"","마당 젖 땅 질퍽 물고 바닥"]]},
+boiler:{n:"보일러·난방",s:[
+["방이 안 따뜻해요","보일러는 켜져 있는데 난방이 안 됩니다.",["조절기 화면","보일러 앞면 이름표(모델명)","방바닥 배관이 모인 곳"],["온수는 나오는지 봅니다","모든 방이 그런지, 한 방만 그런지 봅니다"],"머리가 아프거나 어지러우면 바로 밖으로 나가 119에 신고하세요.","방 추워 따뜻 난방 보일러 차가 안돼"],
+["조절기에 숫자나 글자가 깜빡여요","보일러 조절기에 오류 표시가 뜹니다. 표시는 사진으로 보내겠습니다.",["깜빡이는 화면 가까이","보일러 앞면 이름표(모델명)"],["화면 숫자를 먼저 찍어 둡니다","억지로 여러 번 껐다 켜지 않습니다"],"머리가 아프거나 어지러우면 바로 밖으로 나가 119에 신고하세요.","에러 오류 숫자 깜빡 보일러 조절기"],
+["보일러 밑에 물이 고여요","보일러 아래로 물이 샙니다.",["물이 떨어지는 곳","보일러 전체와 아래 배관"],["그릇이나 수건을 받쳐 둡니다","보일러 안쪽은 열지 않습니다"],ELEC,"보일러 물 고여 새요 밑 떨어"],
+["따뜻한 물이 안 나와요","온수가 나오지 않거나 미지근합니다.",["조절기 화면","온수기나 보일러 이름표"],["찬물은 잘 나오는지 봅니다","모든 수도가 그런지 봅니다"],"","온수 따뜻한물 미지근 뜨거운 찬물만 샤워"],
+["한 방만 차가워요","방 하나만 난방이 안 됩니다. 분배기 확인이 필요합니다.",["배관이 여러 개 모인 곳(분배기)","조절기 화면"],["배관이 모인 곳의 밸브를 함부로 돌리지 않습니다"],"","한방 방하나 작은방 큰방 만 차가 분배기"]]},
+freeze:{n:"수도가 얼었어요",s:[
+["추운데 물이 갑자기 안 나와요","추위 뒤에 물이 안 나옵니다. 언 것으로 의심됩니다.",["계량기 통 안쪽","밖에 드러난 수도관"],["수도꼭지를 조금 열어 둡니다","따뜻한 물수건(50~60도)으로 천천히 녹입니다","이웃집 물은 나오는지 물어봅니다"],"토치나 헤어드라이어로 녹이지 마세요. 불이 나거나 계량기가 깨질 수 있어요.","얼었 안나와 추워 동파 물 얼어"],
+["마당 수도가 얼었어요","마당 부동전이 얼었습니다.",["부동전 전체","손잡이 부분"],["손잡이를 억지로 돌리지 않습니다","호스가 끼워져 있으면 뺄 수 있을 때 뺍니다"],"토치나 헤어드라이어로 녹이지 마세요.","마당 수도 부동전 얼었 밖 손잡이"],
+["녹고 나니 물이 새요","얼었던 관이 녹은 뒤 물이 샙니다. 관이 터진 것으로 의심됩니다.",["물이 새는 곳","계량기 숫자판"],[V,"물이 흐르는 곳의 물건을 치웁니다"],ELEC,"녹 터졌 동파 새요 얼었"]]},
+pump:{n:"지하수·모터",s:[
+["모터가 쉬지 않고 돌아요","물을 안 쓰는데도 지하수 모터가 계속 돕니다.",["모터와 물통 전체","모터 이름표","도는 모습(짧은 영상)"],["집 안 물이 모두 잠겼는지 봅니다","모터 주변에 물이 새는지 떨어져서 봅니다"],"모터 주변이 젖어 있으면 만지지 마세요. 감전될 수 있어요.","모터 계속 돌아 펌프 지하수"],
+["모터는 도는데 물이 약해요","모터는 작동하는데 물이 약하거나 나오지 않습니다.",["모터와 물통 전체","물이 나오는 모습"],["최근 공사나 정전이 있었는지 적어 둡니다"],"모터 주변이 젖어 있으면 만지지 마세요. 감전될 수 있어요.","모터 지하수 약해 안나와 펌프"],
+["모터가 아예 안 돌아요","지하수 모터가 작동하지 않습니다.",["모터 이름표","모터 전원 주변(멀리서)"],["다른 전기는 들어오는지 봅니다"],"모터 덮개를 열지 마세요. 감전될 수 있어요.","모터 안돌아 멈췄 지하수 펌프"]]},
+roof:{n:"지붕·물받이",s:[
+["비가 오면 새요","비 올 때만 물이 샙니다.",["집 안에서 새는 곳","땅에서 찍은 지붕 전체"],["새는 곳에 물통을 받칩니다","비 온 날과 새기 시작한 시간을 적습니다"],"지붕에 직접 올라가지 마세요.","비 오면 새요 지붕 빗물 장마"],
+["물받이에서 물이 넘쳐요","처마 물받이가 넘치거나 물이 안 빠집니다.",["땅에서 찍은 물받이","물이 떨어지는 바닥"],["나뭇잎이 쌓였는지 땅에서 봅니다"],"사다리에 혼자 올라가지 마세요.","물받이 넘쳐 처마 홈통 낙엽"],
+["지붕이 바람에 들썩거려요","지붕재가 들뜨거나 고정이 풀렸습니다.",["땅에서 찍은 들뜬 곳","집 전체"],["그 아래로 다니지 않게 막아 둡니다","차를 옮깁니다"],"바람 부는 날 지붕에 올라가지 마세요. 떨어질 것 같으면 119에 신고하세요.","지붕 바람 들썩 날아 떨어 태풍 덜컹"]]},
+door:{n:"문·창문",s:[
+["문이 쾅 닫혀요","문이 천천히 닫히지 않고 세게 닫힙니다. 문 닫힘 장치 확인이 필요합니다.",["문 전체","문 위쪽 장치","유리문이면 바닥 쪽 장치"],["문을 열어 고정하거나 손 조심 표시를 붙입니다"],"","문 쾅 닫혀 세게 힌지"],
+["문이 바닥에 끌려요","문이 처져서 바닥에 끌립니다.",["문 전체","경첩 부분","끌린 바닥"],["억지로 밀지 않습니다"],"","문 끌려 처져 안열 걸려 뻑뻑"],
+["창문이 안 닫히거나 안 잠겨요","창문이 끝까지 닫히지 않거나 잠금이 안 됩니다.",["창문 전체","잠금 장치","아래 레일"],["레일에 낀 것이 있는지 봅니다"],"","창문 안닫 안잠 잠금 문 바람"],
+["유리가 깨졌어요","유리가 깨졌습니다.",["깨진 유리 전체(떨어져서)","창틀 전체"],["가까이 가지 않게 막아 둡니다","대략 가로세로 크기를 적습니다. 무리해서 재지 마세요"],"깨진 유리를 맨손으로 만지지 마세요.","유리 깨졌 금갔 창문 파손"]]},
+floor:{n:"바닥·벽·타일",s:[
+["타일이 들뜨거나 깨졌어요","타일이 들뜨거나 깨졌습니다.",["깨진 곳 가까이","벽이나 바닥 전체","남은 타일이 있으면 그것도"],["떨어질 것 같은 곳 아래에 가지 않습니다","물이 들어가지 않게 그쪽은 쓰지 않습니다"],"","타일 깨졌 들떠 떨어 화장실"],
+["바닥이 꺼지거나 울렁거려요","바닥 일부가 꺼지거나 밟으면 움직입니다.",["꺼진 곳","방 전체","옆에 수도나 화장실이 있는지"],["그 위를 밟거나 무거운 것을 두지 않습니다"],"","바닥 꺼져 울렁 내려앉 푹"],
+["벽에 금이 갔어요","벽에 균열이 있습니다.",["금 옆에 동전을 대고 찍은 사진","벽 전체"],["금 끝에 연필로 표시하고 날짜를 적습니다"],"갑자기 커지거나 문이 안 열리면 밖으로 나가 119에 신고하세요.","벽 금 갈라 균열 금이"]]}
+};
+const D=[["덴조","천장"],["방통","방바닥에 시멘트를 평평하게 까는 일"],["공구리","콘크리트"],["나라시","바닥을 평평하게 고르는 일"],["구배","물이 흐르게 만든 기울기"],["덧방","헌 타일을 뜯지 않고 그 위에 새로 붙이는 일"],["메지","타일 사이를 채운 줄(줄눈)"],["유가","바닥에 있는 배수구"],["부동전","겨울에 덜 얼게 만든 마당 수도"],["돌돌이","막힌 관을 뚫는 긴 스프링 기계"],["엑셀","물이 지나가는 플라스틱 관"],["루베","부피 단위, 가로·세로·높이 1미터"],["헤베","넓이 단위, 가로·세로 1미터"],["레미탈","시멘트와 모래를 미리 섞어 둔 가루"],["코아","벽이나 바닥에 동그란 구멍을 뚫는 일"],["하지","마감재를 붙이기 전 바탕 작업"],["단도리","일을 시작하기 전 준비"],["시마이","일을 끝냄"],["빠루","못을 뽑거나 뜯는 쇠막대"],["품","한 사람이 하루 일하는 몫"]];
+// [관련 부위, 고장 요약(손님 말 그대로가 아님), 알고 보니, 사진(전·후), 블로그 글 번호]
+const C=[["toilet","변기에 물이 잘 안 내려가요","변기를 뜯고 뚫는 기계를 돌렸더니 나무뿌리가 나왔어요. 땅속 배관이 중간에 깨진 것으로 보였습니다.",["toilet1","toilet2"],"222819322398"],
+["freeze","밤새 물을 틀어 놨는데 얼었어요","하수관이 아래쪽부터 얼어 들어간 거였어요. 눈밭에서 녹였습니다.",["freeze2"],"223008357582"],
+["drain","바닥에 물이 고이고 땅이 꺼졌어요","땅속 하수관이 깨져 흙이 차 있었어요. 깨진 곳을 잘라 내고 새 관으로 바꿨습니다.",["drain1","drain2"],""],
+["floor","화장실 물이 아래층으로 새요","바닥 타일을 걷어 내고 방수를 다시 한 뒤 새 타일을 붙였어요.",["floor1","floor2"],""],
+["boiler","보일러가 자꾸 고장 나요","오래 써서 안쪽 부품이 많이 낡아 있었어요. 새 보일러로 바꿨습니다.",["boiler1","boiler2"],""],
+["leak","천장이 깨져서 구멍이 났어요","깨진 곳 옆까지 들떠 있었어요. 걷어 내고 같은 무늬로 다시 맞췄습니다.",["leak1","leak2"],"224509923169"]];
+const caseHTML=(c,open)=>`<details class="case"${open?" open":""}><summary>${c[1]}<span class="why">무슨 일이었을까요?</span></summary><div class="ph${c[3].length}">${c[3].map((p,i)=>`<img src="img/${p}.jpg" alt="${c[1]} ${i?"고치는 중이거나 고친 뒤":"처음 모습"}" loading="lazy">`).join("")}</div><p>${c[2]}</p>${c[4]?`<a href="https://blog.naver.com/jaebuly7/${c[4]}" target="_blank" rel="noopener">블로그에서 사진 더 보기</a>`:""}</details>`;
+const TOWN="강화읍 선원면 불은면 길상면 화도면 양도면 내가면 하점면 양사면 송해면 교동면 삼산면 서도면".split(" ");
+const WHEN=["오늘 갑자기","며칠 전부터","오래됐어요"],NOW=["지금도 계속","쓸 때만","가끔"],HOME=["단독주택","빌라·아파트","가게","농막·주말주택"];
+const m=document.getElementById("m"),$=s=>m.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let st={},quiz=null,lastFind="";
+function go(h){if(location.hash.slice(1)===h)draw();else location.hash=h}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("복사했어요. 카톡에 붙여 넣으세요.")}
+async function share(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}copy(t)}
+function speak(t){if(!window.speechSynthesis)return toast("이 휴대폰에서는 읽어 주기가 안 돼요.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}
+function find(q){q=q.replace(/\s+/g,"");if(q.length<2)return[];const r=[];
+ for(const a in A)A[a].s.forEach((s,i)=>{let n=0;for(const k of new Set(s[5].split(" ")))if(q.includes(k))n+=/부엌|주방|싱크대|마당|보일러|천장|변기/.test(k)?4:k.length>1?2:1;if(n>1)r.push([n,a,i])});
+ return r.sort((x,y)=>y[0]-x[0]).slice(0,3)}
+const HOUSE=`<svg class="house" viewBox="0 0 520 318" role="img" aria-label="집 그림. 고장 난 곳을 누르세요">
+<path d="M0 290h520v28H0z" fill="#cfe0c2"/>
+<g data-a="roof"><path class="hit" d="M40 112 250 14l210 98z" fill="#d95b43"/><path d="M40 112 250 14l210 98z" fill="none" stroke="#0e3d6d" stroke-width="7" stroke-linejoin="round"/><path d="M34 118h432" stroke="#0e3d6d" stroke-width="9" stroke-linecap="round"/><text x="250" y="84">지붕</text></g>
+<path d="M66 122h368v168H66z" fill="#fff" stroke="#0e3d6d" stroke-width="6"/>
+<g data-a="leak"><path class="hit" d="M69 125h362v30H69z" fill="#e4eefa"/><path d="M66 157h368" stroke="#0e3d6d" stroke-width="3"/><text x="250" y="147">천장·벽</text></g>
+<path d="M190 157v133M312 157v133" stroke="#0e3d6d" stroke-width="4"/>
+<g data-a="toilet"><path class="hit" d="M69 159h119v84H69z" fill="#f4f9ff"/><path d="M90 190h17v22h42q0 22-24 24h-21z" fill="#fff" stroke="#17262e" stroke-width="4" stroke-linejoin="round"/><text x="128" y="181">변기</text></g>
+<g data-a="drain"><path class="hit" d="M69 243h119v44H69z" fill="#dceaf8"/><ellipse cx="94" cy="268" rx="14" ry="6" fill="#17262e"/><text x="142" y="274">하수구</text></g>
+<g data-a="tap"><path class="hit" d="M192 159h118v84H192z" fill="#fffaf0"/><path d="M216 224v-28h30v10M207 224h88v17h-88z" fill="none" stroke="#17262e" stroke-width="5"/><path d="M246 211q6 9 0 12-6-3 0-12" fill="#2f86d8"/><text x="251" y="181">싱크대</text></g>
+<g data-a="floor"><path class="hit" d="M192 243h118v44H192z" fill="#e9d9bd"/><path d="M231 243v44M271 243v44" stroke="#bfa676" stroke-width="2"/><text x="251" y="272">바닥</text></g>
+<g data-a="boiler"><path class="hit" d="M314 159h60v128h-60z" fill="#fff4cf"/><rect x="325" y="192" width="38" height="46" rx="5" fill="#ffd84d" stroke="#17262e" stroke-width="4"/><path d="M335 238v36M352 238v36" stroke="#17262e" stroke-width="4"/><text x="344" y="181" style="font-size:17px">보일러</text></g>
+<g data-a="door"><path class="hit" d="M376 159h55v128h-55z" fill="#eef4ea"/><path d="M386 194h35v93h-35z" fill="#a8703d" stroke="#17262e" stroke-width="4"/><circle cx="414" cy="242" r="3.5" fill="#ffd84d"/><text x="403" y="181">문</text></g>
+<g data-a="freeze"><path class="hit" d="M444 190h72v110h-72z" fill="#fff" fill-opacity=".01"/><path d="M478 294v-58h20v13" fill="none" stroke="#2f86d8" stroke-width="8"/><path d="M496 252v15" stroke="#9ed0f5" stroke-width="7" stroke-linecap="round"/><text x="478" y="222">언 수도</text></g>
+<style>.house text{font:700 20px "Malgun Gothic",sans-serif;text-anchor:middle;fill:#17262e;pointer-events:none}.house g[data-a=roof] text{fill:#fff}</style></svg>`;
+const pages={
+home(){m.innerHTML=`<h1>집이 고장 났는데<br>뭐라고 말할지 모르겠다면</h1><p class="s">아픈 곳을 눌러 주세요. 수리 기사가 바로 알아듣는 쪽지로 바꿔 드려요.</p>${HOUSE}
+<div class="grid">${Object.entries(A).map(([k,a])=>`<button data-go="a/${k}">${a.n}</button>`).join("")}</div>
+<button class="danger" data-go="danger">가스 냄새·전기 불꽃은 여기부터</button>
+<h2>그냥 말로 적어도 돼요</h2><form class="find"><input id="q" aria-label="고장 내용" placeholder="예) 변기가 자꾸 졸졸거려" value="${esc(lastFind)}"><button class="go">통역</button></form><div id="r" aria-live="polite"></div>
+<h2>강화 고장 사건집</h2><p class="s">강화에서 진짜 있었던 고장이에요. 원인을 맞혀 보세요.</p>${C.slice(0,2).map(c=>caseHTML(c)).join("")}<button class="opt" data-go="cases">사건 모두 보기</button>
+<h2>현장말, 얼마나 알아들으세요?</h2><p class="s">“덴조 뜯고 방통 쳐야 돼요.” 무슨 말일까요?</p><div class="two" style="margin-top:12px"><button data-go="quiz">퀴즈 풀기</button><button data-go="dic">현장말 사전</button></div>`;
+ $("form").onsubmit=e=>{e.preventDefault();lastFind=$("#q").value;const r=find(lastFind);$("#r").innerHTML=r.length?`<p class="s">혹시 이런 고장인가요?</p>`+r.map(([,a,i])=>`<button class="opt" data-go="n/${a}/${i}">${A[a].n}: ${A[a].s[i][0]}</button>`).join(""):`<p class="s">아직 못 알아들었어요. 위 그림에서 가까운 곳을 골라 주세요.</p>`}},
+a(k){const a=A[k];if(!a)return go("");m.innerHTML=`<h1>${a.n}</h1><p class="s">우리 집과 가장 비슷한 말을 골라 주세요.</p>${a.s.map((s,i)=>`<button class="opt" data-go="n/${k}/${i}">“${s[0]}”</button>`).join("")}<button class="opt" data-go="n/${k}/x" style="border-style:dashed">잘 모르겠어요. 사진으로 보여 줄래요</button>${C.filter(c=>c[0]===k).map(c=>`<h2>강화에서 있었던 일</h2>${caseHTML(c)}`).join("")}`},
+n(k,i){const a=A[k];if(!a)return go("");
+ const s=i==="x"?["뭔가 이상한데 잘 모르겠어요",`${a.n} 쪽에 문제가 있는데 설명이 어렵습니다. 사진을 보고 판단 부탁드립니다.`,["문제가 있는 곳 가까이","조금 떨어져서 전체","이상한 모습이나 소리(짧은 영상)"],["무리해서 만지거나 열지 않습니다"],"",""]:a.s[i];if(!s)return go("a/"+k);
+ const key=k+i;if(st.key!==key)st={key,when:"",now:"",home:st.home||"",town:st.town||"",memo:""};
+ const chips=(f,l)=>`<div class="chips">${l.map(v=>`<button data-f="${f}" data-v="${v}" aria-pressed="${st[f]===v}">${v}</button>`).join("")}</div>`;
+ m.innerHTML=`<h1>통역했어요</h1><div class="say"><small>손님 말</small><p>“${s[0]}”</p></div><div class="tr"><small>기사님 말</small><p>${s[1]}</p></div>
+ ${s[4]?`<p class="warn">${s[4]}</p>`:""}
+ <h2>기다리는 동안</h2><ul class="ck num">${s[3].map(x=>`<li>${x}</li>`).join("")}</ul>
+ <h2>같이 보낼 사진</h2><ul class="ck">${s[2].map(x=>`<li>${x}</li>`).join("")}</ul>
+ <h2>조금만 더 알려 주세요</h2><p class="s">고르지 않아도 쪽지는 만들어져요.</p>
+ <fieldset><legend>언제부터 그랬나요?</legend>${chips("when",WHEN)}</fieldset><fieldset><legend>지금은 어때요?</legend>${chips("now",NOW)}</fieldset><fieldset><legend>어떤 집인가요?</legend>${chips("home",HOME)}</fieldset>
+ <fieldset><label class="lab" for="town">동네</label><select id="town"><option value="">고르지 않음</option>${TOWN.map(t=>`<option${st.town===t?" selected":""}>${t}</option>`).join("")}</select></fieldset>
+ <fieldset><label class="lab" for="memo">더 하고 싶은 말</label><textarea id="memo" rows="2" placeholder="예) 오후에 집에 있어요">${esc(st.memo)}</textarea></fieldset>
+ <h2>완성된 쪽지</h2><pre id="note"></pre>
+ <button class="go" id="sh">카톡·문자로 보내기</button><div class="two" style="margin-top:10px"><button id="cp">글만 복사</button><button id="sp">소리로 듣기</button></div>`;
+ const note=()=>["[집 고장 쪽지]","고장 난 곳: "+a.n,"증상: "+s[1],`손님 말: “${s[0]}”`,st.when&&"언제부터: "+st.when,st.now&&"지금 상태: "+st.now,(st.home||st.town)&&"집: "+[st.town,st.home].filter(Boolean).join(" "),st.memo.trim()&&"더 하고 싶은 말: "+st.memo.trim(),"보낼 사진: "+s[2].join(", "),"","원인은 직접 보고 확인 부탁드립니다."].filter(x=>x!==false&&x!==""||x==="").filter((x,j,l)=>x!==""||j===l.length-2).join("\n");
+ const up=()=>$("#note").textContent=note();up();
+ m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;st[f]=st[f]===b.dataset.v?"":b.dataset.v;m.querySelectorAll(`[data-f=${f}]`).forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===st[f]));up()});
+ $("#town").onchange=e=>{st.town=e.target.value;up()};$("#memo").oninput=e=>{st.memo=e.target.value;up()};
+ $("#sh").onclick=()=>share(note());$("#cp").onclick=()=>copy(note());$("#sp").onclick=()=>speak([s[1],s[4],"기다리는 동안 할 일입니다.",...s[3]].join(" "))},
+danger(){m.innerHTML=`<h1>먼저 몸부터 피하세요</h1><h2>가스 냄새가 나요</h2><ul class="ck num"><li>전등, 환풍기, 콘센트를 만지지 않습니다. 켜지도 끄지도 않습니다.</li><li>불을 쓰지 않습니다.</li><li>손이 닿으면 가스 밸브를 잠그고 창문과 문을 엽니다.</li><li>밖으로 나가서 전화합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a><a class="go" style="text-decoration:none" href="tel:15444500">한국가스안전공사 1544-4500</a>
+<h2>전기 불꽃이나 타는 냄새가 나요</h2><ul class="ck num"><li>젖은 손으로 아무것도 만지지 않습니다.</li><li>마른 손으로 안전하게 닿을 때만 차단기를 내립니다.</li><li>불이나 연기가 보이면 밖으로 나가 119에 신고합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a>`},
+cases(){m.innerHTML=`<h1>강화 고장 사건집</h1><p class="s">강화에서 집수리하며 직접 만난 고장이에요. 눌러서 원인을 확인해 보세요.</p>${C.map(c=>caseHTML(c)).join("")}<button class="go" data-go="">우리 집 고장 통역하기</button>`},
+dic(){m.innerHTML=`<h1>현장말 사전</h1><p class="s">지역이나 사람마다 조금 다르게 쓰기도 해요.</p><input id="dq" aria-label="현장말 찾기" placeholder="찾을 말" style="margin-top:14px"><dl id="dl"></dl><button class="go" data-go="quiz">퀴즈로 풀어 보기</button>`;
+ const f=()=>{const q=$("#dq").value.trim();const l=D.filter(d=>d.join().includes(q));$("#dl").innerHTML=l.length?l.map(d=>`<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join(""):`<p class="s" style="margin:16px 0">아직 없는 말이에요.</p>`};f();$("#dq").oninput=f},
+quiz(){const sh=l=>{l=[...l];for(let i=l.length-1;i;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+ quiz={i:0,ok:0,l:sh(D).slice(0,5).map(d=>({d,o:sh([d,...sh(D.filter(x=>x!==d)).slice(0,2)])}))};
+ const ask=()=>{const q=quiz.l[quiz.i];m.innerHTML=`<p class="s">${quiz.i+1} / 5</p><h1>“${q.d[0]}”</h1><p class="q">무슨 뜻일까요?</p>${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[1]}</button>`).join("")}<div id="nx" aria-live="polite"></div>`;
+  m.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=q.o[b.dataset.i]===q.d;if(ok)quiz.ok++;m.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(q.o[x.dataset.i]===q.d)x.classList.add("ok")});if(!ok)b.classList.add("no");
+   $("#nx").innerHTML=`<p class="q">${ok?"맞았어요!":"정답은 초록색이에요."}</p><button class="go" id="n">${quiz.i<4?"다음 문제":"결과 보기"}</button>`;$("#n").onclick=()=>{quiz.i++;quiz.i<5?ask():end()};$("#n").focus()})};
+ const end=()=>{const t=quiz.ok===5?"현장 반장님":quiz.ok>=3?"눈치 빠른 손님":"이제 막 온 손님";const msg=`현장말 퀴즈 5개 중 ${quiz.ok}개 맞혔어요. 나는 ‘${t}’! “덴조”가 무슨 뜻인지 아세요?`+(location.protocol.startsWith("http")?"\n"+location.href.split("#")[0]+"#quiz":"");
+  m.innerHTML=`<p class="s">5개 중</p><p class="big">${quiz.ok}개</p><h1>당신은 ${t}</h1><p class="s">틀린 말은 사전에서 다시 볼 수 있어요.</p><button class="go" id="sh">친구에게 문제 내기</button><div class="two" style="margin-top:10px"><button id="ag">다시 풀기</button><button data-go="dic">사전 보기</button></div>`;$("#sh").onclick=()=>share(msg);$("#ag").onclick=()=>pages.quiz()};ask()}
+};
+function draw(){window.speechSynthesis&&speechSynthesis.cancel();const [p,...r]=decodeURIComponent(location.hash.slice(1)).split("/");(Object.hasOwn(pages,p)?pages[p]:pages.home)(...r);document.getElementById("back").hidden=!p;scrollTo(0,0)}
+m.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)return go(b.dataset.go);const g=e.target.closest("g[data-a]");if(g)go("a/"+g.dataset.a)});
+document.getElementById("back").onclick=()=>{const [p,k]=location.hash.slice(1).split("/");go(p==="n"?"a/"+k:"")};
+addEventListener("hashchange",()=>{draw();m.focus({preventScroll:true})});draw();
+</script>
+</body>
+</html>
