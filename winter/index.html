@@ -100,7 +100,7 @@ function speak(t){if(!window.speechSynthesis)return toast("이 휴대폰에서�
 function house(n){const g=(k,s)=>n>=k?s:"",warm=n>=6;return `<svg xmlns="http://www.w3.org/2000/svg" class="house${n<2?" cold":""}" viewBox="0 0 400 300" role="img" aria-label="${warm?"따뜻하게 입고 웃는 집":n<2?"추위에 떠는 집":"겨울옷을 입는 중인 집"}">
 <g fill="#fff"><circle cx="38" cy="60" r="6"/><circle cx="92" cy="26" r="4"/><circle cx="352" cy="46" r="6"/><circle cx="374" cy="128" r="4"/><circle cx="24" cy="150" r="5"/></g>
 <path d="M0 262q100-18 200-4t200-2v44H0z" fill="#fff"/>
-<g id="body">${g(5,'<path d="M276 66V30h30v58" fill="#8a5a44" stroke="#123245" stroke-width="5"/><path d="M291 22q-14-8 0-16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>')}
+<g id="body">${g(5,'<path d="M276 102V30h30v94" fill="#8a5a44" stroke="#123245" stroke-width="5"/><path d="M291 22q-14-8 0-16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>')}
 <path d="M104 128h192v134H104z" fill="${warm?"#fff3cf":"#fff"}" stroke="#123245" stroke-width="6"/>
 <path d="M80 134 200 48l120 86z" fill="#b93a22" stroke="#123245" stroke-width="6" stroke-linejoin="round"/>
 ${g(4,'<path d="M140 92q60-74 120 0z" fill="#1f6b4a" stroke="#123245" stroke-width="5"/><rect x="128" y="86" width="144" height="20" rx="10" fill="#fff" stroke="#123245" stroke-width="5"/><circle cx="200" cy="48" r="14" fill="#fff" stroke="#123245" stroke-width="5"/>')}

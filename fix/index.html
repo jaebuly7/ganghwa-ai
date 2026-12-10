@@ -195,7 +195,7 @@ n(k,i){const a=A[k];if(!a)return go("");
  <fieldset><label class="lab" for="town">동네</label><select id="town"><option value="">고르지 않음</option>${TOWN.map(t=>`<option${st.town===t?" selected":""}>${t}</option>`).join("")}</select></fieldset>
  <fieldset><label class="lab" for="memo">더 하고 싶은 말</label><textarea id="memo" rows="2" placeholder="예) 오후에 집에 있어요">${esc(st.memo)}</textarea></fieldset>
  <h2>완성된 쪽지</h2><pre id="note"></pre>
- <button class="go" id="sh">카톡·문자로 보내기</button><div class="two" style="margin-top:10px"><button id="cp">글만 복사</button><button id="sp">소리로 듣기</button></div>`;
+ <p class="s" style="margin:10px 0">누르면 카톡이나 문자에서 받을 분을 직접 고릅니다.</p><button class="go" id="sh">카톡·문자로 보내기</button><div class="two" style="margin-top:10px"><button id="cp">글만 복사</button><button id="sp">소리로 듣기</button></div>`;
  const note=()=>["[집 고장 쪽지]","고장 난 곳: "+a.n,"증상: "+s[1],`손님 말: “${s[0]}”`,st.when&&"언제부터: "+st.when,st.now&&"지금 상태: "+st.now,(st.home||st.town)&&"집: "+[st.town,st.home].filter(Boolean).join(" "),st.memo.trim()&&"더 하고 싶은 말: "+st.memo.trim(),"보낼 사진: "+s[2].join(", "),"","원인은 직접 보고 확인 부탁드립니다."].filter(x=>x!==false&&x!==""||x==="").filter((x,j,l)=>x!==""||j===l.length-2).join("\n");
  const up=()=>$("#note").textContent=note();up();
  m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;st[f]=st[f]===b.dataset.v?"":b.dataset.v;m.querySelectorAll(`[data-f=${f}]`).forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===st[f]));up()});
