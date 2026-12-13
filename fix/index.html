@@ -75,13 +75,20 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-s
 .case small{display:block;font-size:16px;color:var(--sub)}.why{display:block;color:var(--blue);font-size:17px;margin-top:4px}.case[open] .why{display:none}
 .case p{margin-top:10px}.case a{display:inline-block;margin-top:8px;color:var(--blue);font-weight:700}
 .case img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.ph1,.ph2{display:grid;gap:8px;margin-top:12px}.ph2{grid-template-columns:1fr 1fr}
+/* 큰 글씨·OX·사진 쪽지 */
+body.bigt{font-size:22px}body.bigt h1{font-size:36px}body.bigt .grid button,body.bigt .opt,body.bigt .go{min-height:68px}body.bigt pre{font-size:20px}
+.bigb{display:block;margin:0 0 6px auto;text-decoration:underline;min-height:44px;font-size:17px;color:var(--sub)}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.ox button{border-radius:18px;min-height:130px;text-align:center;font:400 72px/1 "Do Hyeon","Malgun Gothic",sans-serif;border:4px solid var(--blue);color:var(--blue);background:#fff}
+.ox button.ok{background:#d9f0dd;border-color:#1e6b35;color:#124a23}.ox button.no{background:#fbe1dd;border-color:var(--red);color:var(--red)}.ox button:disabled{cursor:default}
+.cnt{background:var(--pale);border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700;color:var(--deep)}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 @media print{header,.np,footer,#toast{display:none!important}}
 </style>
 </head>
 <body>
 <header><div><button id="back" aria-label="뒤로 가기" hidden>← 뒤로</button><span class="hd">고장 통역기</span><button onclick="go('')">처음</button></div></header>
 <main id="m" tabindex="-1"></main>
-<footer>이 쪽지는 고장을 전달하기 위한 것이고 원인 진단이 아닙니다. 적은 내용은 이 휴대폰 밖으로 저장되거나 전송되지 않습니다.</footer>
+<footer>이 쪽지는 고장을 전달하기 위한 것이고 원인 진단이 아닙니다. 적은 내용과 사진은 이 휴대폰 밖으로 저장되거나 전송되지 않습니다. 몇 번 쓰였는지 숫자만 셉니다.</footer>
 <div id="toast" role="status"></div>
 <script>
 const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
@@ -152,7 +159,25 @@ const TOWN="강화읍 선원면 불은면 길상면 화도면 양도면 내가�
 const WHEN=["오늘 갑자기","며칠 전부터","오래됐어요"],NOW=["지금도 계속","쓸 때만","가끔"],HOME=["단독주택","빌라·아파트","가게","농막·주말주택"];
 const m=document.getElementById("m"),$=s=>m.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let st={},quiz=null,lastFind="";
+let st={},quiz=null,lastFind="",ST=null,pics=[];
+// 몇 번 쓰였는지만 세는 무료 저장소(쪽지 내용·사진·이름은 보내지 않음)
+const SB="https://cosqsjknltyyeafvygrv.supabase.co/rest/v1/",SH={apikey:"sb_publishable_sjmiMh7oGg7VOLJ7cYbcSA_-nzoEY7Z","Content-Type":"application/json"};
+function ev(kind,item){try{fetch(SB+"ev",{method:"POST",keepalive:true,headers:{...SH,Prefer:"return=minimal"},body:JSON.stringify({app:"fix",kind,item:item==null?null:String(item)})}).catch(()=>{})}catch(e){}}
+function once(k){try{const d=new Date().toLocaleDateString("sv"),o=JSON.parse(localStorage.getItem("gh-fix-once")||"{}");for(const x in o)if(o[x]!==d)delete o[x];if(o[k]===d)return false;o[k]=d;localStorage.setItem("gh-fix-once",JSON.stringify(o))}catch(e){}return true}
+function bigT(on){if(on===undefined){on=!document.body.classList.contains("bigt");try{localStorage.setItem("gh-big",on?"1":"")}catch(e){}}document.body.classList.toggle("bigt",on);const b=document.getElementById("bigb");if(b)b.textContent=on?"글자 보통으로":"글자 크게 보기"}
+const bigBtn=()=>`<button id="bigb" class="bigb" onclick="bigT()">${document.body.classList.contains("bigt")?"글자 보통으로":"글자 크게 보기"}</button>`;
+// 집 상식 OX: 앱 안의 '하지 말 일'에서 뽑음 [문제, 정답(1=O), 풀이]
+const OX=[["언 수도관은 토치나 헤어드라이어로 빨리 녹이는 게 좋다.",0,"불이 나거나 계량기가 깨질 수 있어요. 따뜻한 물수건으로 천천히 녹여요."],
+["변기가 막히면 물을 여러 번 내려서 뚫는다.",0,"물이 넘칠 수 있어요. 여러 번 내리지 말고 기다려요."],
+["보일러 조절기에 숫자가 깜빡이면 그 화면부터 사진으로 찍어 둔다.",1,"숫자를 보면 기사님이 어디가 문제인지 빨리 알아요."],
+["가스 냄새가 나면 환풍기를 켜서 냄새를 뺀다.",0,"전등·환풍기는 켜지도 끄지도 말고, 창문을 열고 밖으로 나가 신고해요."],
+["아주 추운 밤에는 수도꼭지를 조금 열어 두는 게 좋다.",1,"물이 조금씩 흐르면 잘 얼지 않아요."],
+["천장에서 떨어지는 물이 전등 가까이 있으면 만지지 않는다.",1,"감전될 수 있어요. 물통만 받치고 멀리 떨어져요."],
+["하수구 뚫는 약품을 썼다면 기사님께 꼭 말한다.",1,"약품이 튀면 기사님이 다칠 수 있어요."],
+["바람 부는 날 지붕이 들썩이면 바로 올라가서 고정한다.",0,"떨어질 수 있어요. 그 아래로 다니지 않게 막고, 위험하면 119에 신고해요."],
+["벽에 금이 가면 끝에 연필로 표시하고 날짜를 적어 둔다.",1,"금이 커지는지 알 수 있어요."],
+["물이 새면 먼저 집 수도 밸브(보통 계량기 옆)를 잠근다.",1,"물부터 막아야 피해가 줄어요."]];
+const OXT=n=>n===5?"우리 집 안전 반장":n>=3?"믿음직한 집지기":"배우는 집지기";
 function go(h){if(location.hash.slice(1)===h)draw();else location.hash=h}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("복사했어요. 카톡에 붙여 넣으세요.")}
@@ -176,11 +201,12 @@ const HOUSE=`<svg class="house" viewBox="0 0 520 318" role="img" aria-label="집
 <g data-a="freeze"><path class="hit" d="M444 190h72v110h-72z" fill="#fff" fill-opacity=".01"/><path d="M478 294v-58h20v13" fill="none" stroke="#2f86d8" stroke-width="8"/><path d="M496 252v15" stroke="#9ed0f5" stroke-width="7" stroke-linecap="round"/><text x="478" y="222">언 수도</text></g>
 <style>.house text{font:700 20px "Malgun Gothic",sans-serif;text-anchor:middle;fill:#17262e;pointer-events:none}.house g[data-a=roof] text{fill:#fff}</style></svg>`;
 const pages={
-home(){m.innerHTML=`<h1>집이 고장 났는데<br>뭐라고 말할지 모르겠다면</h1><p class="s">아픈 곳을 눌러 주세요. 수리 기사가 바로 알아듣는 쪽지로 바꿔 드려요.</p>${HOUSE}
-<div class="grid">${Object.entries(A).map(([k,a])=>`<button data-go="a/${k}">${a.n}</button>`).join("")}</div>
+home(){const K=ST&&ST.kinds||{};m.innerHTML=`${bigBtn()}<h1>집이 고장 났는데<br>뭐라고 말할지 모르겠다면</h1><p class="s">아픈 곳을 눌러 주세요. 수리 기사가 바로 알아듣는 쪽지로 바꿔 드려요.</p>${HOUSE}
+<div class="grid">${Object.entries(A).map(([k,a])=>`<button data-go="a/${k}">${a.n}</button>`).join("")}</div>${ST&&(K.note||K.quiz)?`<p class="cnt">지금까지 쪽지 ${(K.note||0).toLocaleString()}장, 상식 OX ${(K.quiz||0).toLocaleString()}번이 쓰였어요.</p>`:""}
 <button class="danger" data-go="danger">가스 냄새·전기 불꽃은 여기부터</button>
 <h2>그냥 말로 적어도 돼요</h2><form class="find"><input id="q" aria-label="고장 내용" placeholder="예) 변기가 자꾸 졸졸거려" value="${esc(lastFind)}"><button class="go">통역</button></form><div id="r" aria-live="polite"></div>
 <h2>강화 고장 사건집</h2><p class="s">강화에서 진짜 있었던 고장이에요. 원인을 맞혀 보세요.</p>${C.slice(0,2).map(c=>caseHTML(c)).join("")}<button class="opt" data-go="cases">사건 모두 보기</button>
+<h2>우리 집 상식 OX</h2><p class="s">“언 수도관, 토치로 녹여도 될까?” 다섯 문제를 풀고 가족에게 도전장을 보내 보세요.</p><button class="go y" data-go="ox">OX 풀기</button>
 <h2>현장말, 얼마나 알아들으세요?</h2><p class="s">“덴조 뜯고 방통 쳐야 돼요.” 무슨 말일까요?</p><div class="two" style="margin-top:12px"><button data-go="quiz">퀴즈 풀기</button><button data-go="dic">현장말 사전</button></div>`;
  $("form").onsubmit=e=>{e.preventDefault();lastFind=$("#q").value;const r=find(lastFind);$("#r").innerHTML=r.length?`<p class="s">혹시 이런 고장인가요?</p>`+r.map(([,a,i])=>`<button class="opt" data-go="n/${a}/${i}">${A[a].n}: ${A[a].s[i][0]}</button>`).join(""):`<p class="s">아직 못 알아들었어요. 위 그림에서 가까운 곳을 골라 주세요.</p>`}},
 a(k){const a=A[k];if(!a)return go("");m.innerHTML=`<h1>${a.n}</h1><p class="s">우리 집과 가장 비슷한 말을 골라 주세요.</p>${a.s.map((s,i)=>`<button class="opt" data-go="n/${k}/${i}">“${s[0]}”</button>`).join("")}<button class="opt" data-go="n/${k}/x" style="border-style:dashed">잘 모르겠어요. 사진으로 보여 줄래요</button>${C.filter(c=>c[0]===k).map(c=>`<h2>강화에서 있었던 일</h2>${caseHTML(c)}`).join("")}`},
@@ -197,12 +223,31 @@ n(k,i){const a=A[k];if(!a)return go("");
  <fieldset><label class="lab" for="town">동네</label><select id="town"><option value="">고르지 않음</option>${TOWN.map(t=>`<option${st.town===t?" selected":""}>${t}</option>`).join("")}</select></fieldset>
  <fieldset><label class="lab" for="memo">더 하고 싶은 말</label><textarea id="memo" rows="2" placeholder="예) 오후에 집에 있어요">${esc(st.memo)}</textarea></fieldset>
  <h2>완성된 쪽지</h2><pre id="note"></pre>
+ <h2>사진도 같이 보내기</h2><p class="s">찍어 둔 사진을 3장까지 고르면 쪽지와 함께 그림 한 장으로 만들어요. 사진은 휴대폰 밖으로 나가지 않아요.</p>
+ <label class="go y" style="cursor:pointer">사진 고르기<input id="pf" type="file" accept="image/*" multiple hidden></label><div class="pics" id="pv"></div><button class="go" id="ps" hidden>사진 붙은 쪽지 보내기</button>
  <p class="s" style="margin:10px 0">누르면 카톡이나 문자에서 받을 분을 직접 고릅니다.</p><button class="go" id="sh">카톡·문자로 보내기</button><div class="two" style="margin-top:10px"><button id="cp">글만 복사</button><button id="sp">소리로 듣기</button></div>`;
  const note=()=>["[집 고장 쪽지]","고장 난 곳: "+a.n,"증상: "+s[1],`손님 말: “${s[0]}”`,st.when&&"언제부터: "+st.when,st.now&&"지금 상태: "+st.now,(st.home||st.town)&&"집: "+[st.town,st.home].filter(Boolean).join(" "),st.memo.trim()&&"더 하고 싶은 말: "+st.memo.trim(),"보낼 사진: "+s[2].join(", "),"","원인은 직접 보고 확인 부탁드립니다."].filter(x=>x!==false&&x!==""||x==="").filter((x,j,l)=>x!==""||j===l.length-2).join("\n");
  const up=()=>$("#note").textContent=note();up();
  m.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;st[f]=st[f]===b.dataset.v?"":b.dataset.v;m.querySelectorAll(`[data-f=${f}]`).forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===st[f]));up()});
  $("#town").onchange=e=>{st.town=e.target.value;up()};$("#memo").oninput=e=>{st.memo=e.target.value;up()};
- $("#sh").onclick=()=>share(note());$("#cp").onclick=()=>copy(note());$("#sp").onclick=()=>speak([s[1],s[4],"기다리는 동안 할 일입니다.",...s[3]].join(" "))},
+ const cnt=()=>{if(once("n"+key))ev("note",k)};$("#sh").onclick=()=>{cnt();share(note())};$("#cp").onclick=()=>{cnt();copy(note())};
+ const pv=()=>{$("#pv").innerHTML=pics.map((f,j)=>`<img src="${URL.createObjectURL(f)}" alt="고른 사진 ${j+1}">`).join("");$("#ps").hidden=!pics.length};pv();
+ $("#pf").onchange=e=>{pics=[...e.target.files].slice(0,3);if(e.target.files.length>3)toast("사진은 3장까지만 붙여요.");pv()};
+ $("#ps").onclick=async()=>{cnt();ev("photo",k);const f=await photoNote(note(),pics);if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();toast("그림으로 저장했어요. 카톡에서 사진으로 보내 주세요.")};$("#sp").onclick=()=>speak([s[1],s[4],"기다리는 동안 할 일입니다.",...s[3]].join(" "))},
+ox(cs,cq){const sc=cs!==undefined&&/^[0-5]$/.test(cs)?+cs:null;let ids=(cq||"").split(".").map(Number).filter((x,j,l)=>x>=0&&x<OX.length&&l.indexOf(x)===j);
+ if(ids.length!==5){const l=[...OX.keys()];for(let i=l.length-1;i;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}ids=l.slice(0,5)}
+ const q={i:0,ok:0,r:[]};
+ const start=()=>{m.innerHTML=`${sc!==null?`<h1>친구가 ${sc}점을 받았어요!</h1><p class="s">같은 다섯 문제예요. 이길 수 있나요?</p>`:`<h1>우리 집 상식 OX</h1><p class="s">다섯 문제, 시간 제한 없어요. 문제를 소리로 들을 수도 있어요.</p>`}<button class="go y" id="st">시작하기</button>`;$("#st").onclick=ask};
+ const ask=()=>{const [t2,a,why]=OX[ids[q.i]];m.innerHTML=`<p class="s">${q.i+1} / 5</p><h1 style="font-size:30px">${t2}</h1><button class="bigb" id="sp" style="margin:6px 0 0">소리로 듣기</button><div class="ox"><button data-v="1" aria-label="맞다, 오">O</button><button data-v="0" aria-label="틀리다, 엑스">X</button></div><div id="nx" aria-live="polite"></div>`;
+  $("#sp").onclick=()=>speak(t2);
+  m.querySelectorAll(".ox button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===a;if(ok)q.ok++;q.r.push(ok);m.querySelectorAll(".ox button").forEach(x=>{x.disabled=true;if(+x.dataset.v===a)x.classList.add("ok")});if(!ok)b.classList.add("no");
+   $("#nx").innerHTML=`<p class="q">${ok?"맞았어요!":"아쉬워요."} 정답은 ${a?"O":"X"}</p><p>${why}</p><button class="go" id="n">${q.i<4?"다음 문제":"결과 보기"}</button>`;$("#n").onclick=()=>{q.i++;q.i<5?ask():end()};$("#n").focus()})};
+ const end=()=>{const n=q.ok,line=q.r.map(x=>x?"⭕":"❌").join(""),u=location.href.split("#")[0].replace(/index\.html$/,"");ev("quiz",n);
+  const msg=`강화 집 상식 OX ${n}/5 ${line}\n나는 ‘${OXT(n)}’! 같은 문제로 도전해 보세요.\n${u}ox/${n}.html?q=${ids.join(".")}`;
+  m.innerHTML=`<p class="s">5문제 중</p><p class="big">${n}개 ${line}</p><h1>${OXT(n)}</h1>${sc!==null?`<p class="q">친구 ${sc}점 vs 나 ${n}점 ${n>sc?"— 이겼어요!":n===sc?"— 비겼어요!":"— 다음엔 이길 거예요!"}</p>`:""}
+  <p class="s">재미로 보는 점수예요. 실제 수리는 기사님께 맡겨 주세요.</p><button class="go" id="sh">가족·친구에게 도전장 보내기</button><div class="two" style="margin-top:10px"><button id="ag">새 문제로 다시</button><button data-go="">고장 통역하기</button></div>`;
+  $("#sh").onclick=()=>share(msg);$("#ag").onclick=()=>go("ox")};
+ start()},
 danger(){m.innerHTML=`<h1>먼저 몸부터 피하세요</h1><h2>가스 냄새가 나요</h2><ul class="ck num"><li>전등, 환풍기, 콘센트를 만지지 않습니다. 켜지도 끄지도 않습니다.</li><li>불을 쓰지 않습니다.</li><li>손이 닿으면 가스 밸브를 잠그고 창문과 문을 엽니다.</li><li>밖으로 나가서 전화합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a><a class="go" style="text-decoration:none" href="tel:15444500">한국가스안전공사 1544-4500</a>
 <h2>전기 불꽃이나 타는 냄새가 나요</h2><ul class="ck num"><li>젖은 손으로 아무것도 만지지 않습니다.</li><li>마른 손으로 안전하게 닿을 때만 차단기를 내립니다.</li><li>불이나 연기가 보이면 밖으로 나가 119에 신고합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a>`},
 cases(){m.innerHTML=`<h1>강화 고장 사건집</h1><p class="s">강화에서 집수리하며 직접 만난 고장이에요. 눌러서 원인을 확인해 보세요.</p>${C.map(c=>caseHTML(c)).join("")}<button class="go" data-go="">우리 집 고장 통역하기</button>`},
@@ -216,10 +261,19 @@ quiz(){const sh=l=>{l=[...l];for(let i=l.length-1;i;i--){const j=Math.random()*(
  const end=()=>{const t=quiz.ok===5?"현장 반장님":quiz.ok>=3?"눈치 빠른 손님":"이제 막 온 손님";const msg=`현장말 퀴즈 5개 중 ${quiz.ok}개 맞혔어요. 나는 ‘${t}’! “덴조”가 무슨 뜻인지 아세요?`+(location.protocol.startsWith("http")?"\n"+location.href.split("#")[0]+"#quiz":"");
   m.innerHTML=`<p class="s">5개 중</p><p class="big">${quiz.ok}개</p><h1>당신은 ${t}</h1><p class="s">틀린 말은 사전에서 다시 볼 수 있어요.</p><button class="go" id="sh">친구에게 문제 내기</button><div class="two" style="margin-top:10px"><button id="ag">다시 풀기</button><button data-go="dic">사전 보기</button></div>`;$("#sh").onclick=()=>share(msg);$("#ag").onclick=()=>pages.quiz()};ask()}
 };
+async function photoNote(text,fs){const W=1080,P=50,c=document.createElement("canvas"),x=c.getContext("2d"),G='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+ const imgs=await Promise.all(fs.map(f=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=URL.createObjectURL(f)}))).then(l=>l.filter(Boolean));
+ x.font="34px "+G;const lines=[];for(const raw of text.split("\n")){let s="";for(const ch of raw){if(x.measureText(s+ch).width>W-P*2){lines.push(s);s=""}s+=ch}lines.push(s)}
+ const hs=imgs.map(i=>Math.min(900,i.height*(W-P*2)/i.width));c.width=W;c.height=P+lines.length*48+30+hs.reduce((a,b)=>a+b+24,0)+P;
+ x.fillStyle="#fff3c4";x.fillRect(0,0,W,c.height);x.fillStyle="#17262e";x.font="34px "+G;lines.forEach((l,j)=>{x.font=(j?"":"700 ")+"34px "+G;x.fillText(l,P,P+38+j*48)});
+ let y=P+lines.length*48+30;imgs.forEach((i,j)=>{const w=W-P*2,h=hs[j];x.drawImage(i,0,Math.max(0,(i.height-h*i.width/w)/2),i.width,Math.min(i.height,h*i.width/w),P,y,w,h);y+=h+24});
+ const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return new File([b],"집-고장-쪽지.jpg",{type:"image/jpeg"})}
 function draw(){window.speechSynthesis&&speechSynthesis.cancel();const [p,...r]=decodeURIComponent(location.hash.slice(1)).split("/");(Object.hasOwn(pages,p)?pages[p]:pages.home)(...r);document.getElementById("back").hidden=!p;scrollTo(0,0)}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)return go(b.dataset.go);const g=e.target.closest("g[data-a]");if(g)go("a/"+g.dataset.a)});
 document.getElementById("back").onclick=()=>{const [p,k]=location.hash.slice(1).split("/");go(p==="n"?"a/"+k:"")};
-addEventListener("hashchange",()=>{draw();m.focus({preventScroll:true})});draw();
+addEventListener("hashchange",()=>{draw();m.focus({preventScroll:true})});try{if(localStorage.getItem("gh-big"))bigT(true)}catch(e){}draw();
+if(once("view"))ev("view");
+fetch(SB+"rpc/stats",{method:"POST",headers:SH,body:'{"a":"fix"}'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ST=j;if(!location.hash.slice(1)){const y=scrollY;draw();scrollTo(0,y)}}).catch(()=>{});
 </script>
 </body>
 </html>

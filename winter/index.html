@@ -50,13 +50,19 @@ canvas{display:block;width:100%;border-radius:14px;margin-top:14px}
 .say{background:#fff;border-radius:14px;padding:14px 16px;white-space:pre-wrap}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;width:max-content;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 footer{color:var(--sub);font-size:16px;padding-bottom:36px}footer a{color:inherit}
+body.bigt{font-size:22px}body.bigt h1{font-size:36px}body.bigt .opt,body.bigt .go{min-height:70px}
+.bigb{display:block;margin:0 0 6px auto;text-decoration:underline;min-height:44px;font-size:17px;color:var(--sub)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;text-align:center}.days span{background:#fff;border-radius:8px;padding:4px 0;font-weight:700;font-size:17px}.days small{display:block;font-weight:400;font-size:14px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.two button{background:#fff;border-radius:12px;min-height:56px;padding:8px;text-align:center;font-weight:700}
+.cnt{background:#fff;border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700}
+.cup{font:400 120px/1 "Jua","Malgun Gothic",sans-serif;text-align:center;margin:20px 0}
 @media(prefers-reduced-motion:no-preference){.cold #body{animation:sh .16s linear infinite alternate}@keyframes sh{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}}
 </style>
 </head>
 <body>
 <header><button id="back" hidden aria-label="뒤로 가기">← 뒤로</button><span class="j">강화 집 겨울나기</span><button onclick="go('')">처음</button></header>
 <main id="m" tabindex="-1"></main>
-<footer>동파 안내는 <a href="https://www.incheon.go.kr/water/WA020101/2062665">인천시 상수도사업본부 안내</a>와 강화 수리 현장 경험을 함께 정리했습니다. 기온은 <a href="https://open-meteo.com/">Open-Meteo</a> 예보입니다. 점검 표시는 이 휴대폰에만 남습니다.</footer>
+<footer>동파 안내는 <a href="https://www.incheon.go.kr/water/WA020101/2062665">인천시 상수도사업본부 안내</a>와 강화 수리 현장 경험을 함께 정리했습니다. 기온은 <a href="https://open-meteo.com/">Open-Meteo</a> 예보입니다. 점검 표시는 이 휴대폰에만 남고, 몇 집이 점검을 마쳤는지 숫자만 셉니다. 동파 단계는 서울시 동파예보제 기준을 참고했으며 공식 예보가 아닙니다.</footer>
 <div id="toast" role="status"></div>
 <script>
 const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
@@ -90,7 +96,20 @@ const C=[
 ["meter","얼기 전에 전화한 농막","추워지기 전에 온수와 냉수 배관의 물을 모두 빼 두었습니다.","222943506337"]];
 const TEL=`<a class="go" href="tel:0327203900">강화수도사업소 032-720-3900</a><a class="go w" href="tel:032120">인천시 콜센터 032-120</a>`;
 const NO=`<div class="no"><b>하지 마세요</b><br>토치나 헤어드라이어로 녹이지 마세요. 불이 나거나 계량기가 깨질 수 있어요. 끓는 물도 붓지 마세요.</div>`;
-const m=document.getElementById("m"),$=s=>m.querySelector(s);let temp=null;
+const m=document.getElementById("m"),$=s=>m.querySelector(s);let temp=null,days=null,ST=null;
+// 읍면 대략 가운데 위치(동네 기온용)
+const TW={"강화읍":[37.747,126.488],"선원면":[37.72,126.48],"불은면":[37.69,126.493],"길상면":[37.64,126.502],"화도면":[37.62,126.43],"양도면":[37.66,126.43],"내가면":[37.715,126.39],"하점면":[37.765,126.42],"양사면":[37.795,126.4],"송해면":[37.775,126.46],"교동면":[37.78,126.28],"삼산면":[37.72,126.32],"서도면":[37.66,126.18]};
+let town=(()=>{try{return localStorage.getItem("gh-winter-town")||""}catch{return""}})();
+// 서울시 동파예보제 4단계를 참고
+const LV=[["관심","#2f6f9f","동결 걱정 적어요. 계량기 통을 헌 옷으로 채워 두세요."],["주의","#8a5d00","꽤 추워요. 계량기 통과 마당 수도를 한 번 더 보세요."],["경계","#b4501a","동결 경계! 집을 오래 비우면 물을 가늘게 틀어 두세요."],["심각","#9d1f12","아주 위험해요! 밤사이에도 물을 가늘게 틀어 두세요."]];
+function lvl(){const run=th=>{let n=0;for(const d of days){if(d<=th)n++;else break}return n};return run(-15)>=2?3:run(-10)>=2?2:days[0]<=-5?1:0}
+// 몇 집이 점검했는지 숫자만 세는 무료 저장소(이름·전화번호·주소는 보내지 않음)
+const SB="https://cosqsjknltyyeafvygrv.supabase.co/rest/v1/",SH={apikey:"sb_publishable_sjmiMh7oGg7VOLJ7cYbcSA_-nzoEY7Z","Content-Type":"application/json"};
+function ev(kind,item){try{fetch(SB+"ev",{method:"POST",keepalive:true,headers:{...SH,Prefer:"return=minimal"},body:JSON.stringify({app:"winter",kind,item:item||null,town:town||null})}).catch(()=>{})}catch(e){}}
+function once(k){try{const d=new Date().toLocaleDateString("sv"),o=JSON.parse(localStorage.getItem("gh-winter-once")||"{}");for(const x in o)if(o[x]!==d)delete o[x];if(o[k]===d)return false;o[k]=d;localStorage.setItem("gh-winter-once",JSON.stringify(o))}catch(e){}return true}
+const homes=()=>ST?(ST.kinds.check||0)+(ST.kinds.done||0):null;
+function bigT(on){if(on===undefined){on=!document.body.classList.contains("bigt");try{localStorage.setItem("gh-big",on?"1":"")}catch(e){}}document.body.classList.toggle("bigt",on);const b=document.getElementById("bigb");if(b)b.textContent=on?"글자 보통으로":"글자 크게 보기"}
+const bigBtn=()=>`<button id="bigb" class="bigb" onclick="bigT()">${document.body.classList.contains("bigt")?"글자 보통으로":"글자 크게 보기"}</button>`;
 const key=k=>"gh-winter-"+k;
 const load=k=>{try{return JSON.parse(localStorage.getItem(key(k)))||[]}catch{return[]}};
 const save=(k,v)=>{try{localStorage.setItem(key(k),JSON.stringify(v))}catch{}};
@@ -112,17 +131,21 @@ ${n<2?'<path d="M128 138v20M272 138v26" stroke="#8ec8e8" stroke-width="8" stroke
 ${g(1,'<path d="M98 208h204v22H98z" fill="#ffd23e" stroke="#123245" stroke-width="5"/>')}${g(2,'<path d="M250 226h26v38h-26z" fill="#ffd23e" stroke="#123245" stroke-width="5"/>')}
 ${g(3,'<g fill="#1f6b4a" stroke="#123245" stroke-width="5"><circle cx="90" cy="198" r="16"/><circle cx="310" cy="198" r="16"/></g>')}</g></svg>`}
 function tmsg(t){return t<=-10?"오늘 밤은 물을 가늘게 틀어 두세요. 계량기 통도 다시 보세요.":t<=-5?"꽤 춥습니다. 계량기 통과 마당 수도를 한 번 더 보세요.":t<=0?"영하로 내려갑니다. 마당 수도의 호스를 빼 두세요.":"영상입니다. 지금이 미리 점검하기 좋은 때예요."}
-async function weather(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=37.75&longitude=126.49&hourly=temperature_2m&timezone=Asia%2FSeoul&forecast_hours=24");if(!r.ok)return;const a=(await r.json()).hourly.temperature_2m.filter(Number.isFinite);if(!a.length)return;temp=Math.round(Math.min(...a));if(!location.hash.slice(1))showT()}catch{}}
-function showT(){const e=$("#w");if(e&&temp!==null){if(Object.is(temp,-0))temp=0;e.innerHTML=`<div class="night"><b>${temp}°</b><span>앞으로 24시간 중 강화의 가장 낮은 기온이에요. ${tmsg(temp)}</span></div>`}}
+async function weather(){try{const [la,lo]=TW[town]||TW["강화읍"];const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m&timezone=Asia%2FSeoul&forecast_hours=168`);if(!r.ok)return;const a=(await r.json()).hourly.temperature_2m;const d=[];for(let i=0;i<7;i++){const s=a.slice(i*24,i*24+24).filter(Number.isFinite);if(s.length)d.push(Math.round(Math.min(...s))||0)}if(!d.length)return;days=d;temp=d[0];if(!location.hash.slice(1))showT()}catch{}}
+function showT(){const e=$("#w");if(!e)return;if(temp===null){e.innerHTML=town?"":`<button class="opt" data-go="town">우리 동네 동파 신호등 보기<small>13개 읍면 중 골라 주세요</small></button>`;return}const l=lvl(),W="일월화수목금토";
+ e.innerHTML=`<div class="night" style="background:${LV[l][1]}"><b>${LV[l][0]}</b><span>${town||"강화읍"} 오늘 밤 가장 낮은 기온 ${temp}°. ${LV[l][2]}</span></div><div class="days" aria-label="7일 동안 가장 낮은 기온">${days.map((d,i)=>`<span><small>${i?W[new Date(Date.now()+i*864e5).getDay()]:"오늘"}</small>${d}°</span>`).join("")}</div>
+ <div class="two"><button data-go="town">${town?town+" · 동네 바꾸기":"우리 동네 고르기"}</button><button data-go="cup">종이컵 33초 타이머</button></div><p class="s" style="font-size:16px">서울시 동파예보 4단계를 참고한 안내예요. 공식 예보가 아니에요. 바닷바람이 센 집은 한 단계 높게 보세요.</p>`}
 const P={
-home(){const done=Math.max(...Object.keys(L).map(k=>load(k).length));m.innerHTML=`<div id="w"></div>${house(Math.min(6,done))}<h1>지금 우리 집은 어때요?</h1><p class="s">할 일을 하나씩 마치면 집이 겨울옷을 입어요.</p>
+home(){const done=Math.max(...Object.keys(L).map(k=>load(k).length));m.innerHTML=`${bigBtn()}<div id="w"></div>${house(Math.min(6,done))}<h1>지금 우리 집은 어때요?</h1><p class="s">할 일을 하나씩 마치면 집이 겨울옷을 입어요.</p>
 ${Object.entries(L).map(([k,l])=>{const n=load(k).length;return`<button class="opt" data-go="list/${k}">${l.n}<small>${l.d}${n?` · ${n}개 마침`:""}</small></button>`}).join("")}
 <button class="opt red" data-go="ask/0">물이 안 나와요!<small>차례로 물어보고 알려 드려요</small></button><button class="opt red" data-go="burst">녹고 나서 물이 새요!</button>
+${homes()!==null?`<p class="cnt">${homes()?`올겨울 강화에서 ${homes().toLocaleString()}집이 동파 점검을 마쳤어요.`:"올겨울 강화 첫 번째 점검 집이 되어 보세요!"}</p>`:""}
+<h2>부모님 댁 점검, 같이 해요</h2><p class="s">점검표를 보내면 부모님은 눌러서 체크만 하시고, 다 하면 '다 했어요'를 돌려보내요.</p><button class="go" data-go="send">부모님께 점검표 보내기</button>
 <h2>강화에서 정말 있었던 일</h2><p class="s">집수리하며 겨울에 만난 현장이에요.</p>${C.map(c=>`<article class="case"><img src="img/${c[0]}.jpg" alt="${c[1]}" loading="lazy"><div><h3 class="j">${c[1]}</h3><p>${c[2]}</p><a href="https://blog.naver.com/jaebuly7/${c[3]}" target="_blank" rel="noopener">블로그에서 사진 더 보기</a></div></article>`).join("")}
 <h2>부모님 댁도 챙겨 드릴까요?</h2><button class="go" data-go="hello">안부 문자 만들기</button>`;showT()},
 list(k){const l=L[k];if(!l)return go("");const on=new Set(load(k));
- m.innerHTML=`<div id="h"></div><h1>${l.n}</h1><div class="bar"><i id="b"></i></div><p class="s" id="c" aria-live="polite"></p>${l.t.map((t,i)=>`<label class="t"><input type="checkbox" data-i="${i}" ${on.has(i)?"checked":""}><span><b>${t[0]}</b><span>${t[1]}</span></span></label>`).join("")}<div id="f"></div><button class="go w" id="sp">소리로 듣기</button>`;
- const up=()=>{const n=on.size;$("#h").innerHTML=house(n);$("#b").style.width=n/l.t.length*100+"%";$("#c").textContent=n===l.t.length?"다 했어요! 우리 집이 따뜻해졌어요.":`${l.t.length}개 중 ${n}개 마쳤어요`;$("#f").innerHTML=n===l.t.length?`<button class="go" data-go="card">겨울나기 카드 만들기</button>`:""};up();
+ m.innerHTML=`<div id="h"></div><h1>${l.n}</h1><div class="bar"><i id="b"></i></div><p class="s" id="c" aria-live="polite"></p>${l.t.map((t,i)=>`<label class="t"><input type="checkbox" data-i="${i}" ${on.has(i)?"checked":""}><span><b>${t[0]}</b><span>${t[1]}</span></span></label>`).join("")}<div id="f"></div><button class="go w" id="sp">소리로 듣기</button><button class="go w" data-go="send/${k}">부모님께 이 점검표 보내기</button>`;
+ const up=()=>{const n=on.size;$("#h").innerHTML=house(n);$("#b").style.width=n/l.t.length*100+"%";$("#c").textContent=n===l.t.length?"다 했어요! 우리 집이 따뜻해졌어요.":`${l.t.length}개 중 ${n}개 마쳤어요`;if(n===l.t.length&&once("c"+k)){ev("check",k);if(ST)ST.kinds.check=(ST.kinds.check||0)+1;up.rank=homes()}$("#f").innerHTML=n===l.t.length?`${up.rank?`<p class="cnt">올겨울 강화 ${up.rank.toLocaleString()}번째 점검 집이에요!</p>`:""}<button class="go" data-go="card">겨울나기 카드 만들기</button>`:""};up();
  m.querySelectorAll("input").forEach(x=>x.onchange=()=>{x.checked?on.add(+x.dataset.i):on.delete(+x.dataset.i);save(k,[...on]);up()});$("#sp").onclick=()=>speak(l.t.map(t=>t.join(". ")).join(" "))},
 ask(i){const Q=[["어떤 물을 쓰는 집인가요?",["수돗물","ask/1"],["지하수","well"],["잘 모르겠어요","ask/1"]],["다른 수도꼭지도 안 나오나요?",["한 곳만 안 나와요","melt/one"],["집 전체가 안 나와요","ask/2"]],["이웃집은 물이 나오나요?",["이웃집도 안 나와요","cut"],["이웃집은 나와요","ask/3"],["물어볼 곳이 없어요","ask/3"]],["계량기를 봐 주세요. 깨졌거나 물이 새나요?",["깨졌거나 새요","burst"],["멀쩡해 보여요","melt/all"],["계량기를 못 찾겠어요","cut"]]];const q=Q[i];if(!q)return go("");
  m.innerHTML=`<p class="s">질문 ${+i+1}</p><h1>${q[0]}</h1>${q.slice(1).map(o=>`<button class="opt" data-go="${o[1]}">${o[0]}</button>`).join("")}`},
@@ -133,6 +156,19 @@ well(){m.innerHTML=`<h1>지하수는 모터부터 봅니다</h1><div class="step
 burst(){m.innerHTML=`<h1>먼저 물부터 잠그세요</h1><div class="step"><b>1.</b> 계량기 옆 밸브를 잠급니다.</div><div class="step"><b>2.</b> 물이 전등이나 콘센트 근처에 있으면 떨어지세요. 젖은 손으로 차단기를 만지지 마세요.</div><div class="step"><b>3.</b> 새는 곳을 안전한 곳에서 사진으로 찍습니다.</div><div class="step"><b>4.</b> 집 안이면 수리 기사에게, 계량기가 깨졌으면 아래로 전화합니다.</div>${TEL}<h2>왜 녹고 나서 샐까요?</h2><p>관은 얼 때 터지지만 얼음이 막고 있어 티가 안 납니다. 그러다 날이 풀리면 새기 시작해요.</p>`},
 hello(){const who=["어머니","아버지","이웃님"];let w=0;const msg=()=>`${who[w]}, ${temp!==null&&temp<=0?`오늘 밤 강화가 ${temp===0?"0도까지":`영하 ${-temp}도까지`} 내려간대요.`:"강화도 곧 추워진대요."} 계량기 통 안에 헌 옷 채워져 있는지, 마당 수도에 호스 빠져 있는지 한번 봐 주세요. 물이 안 나와도 불로 녹이지 마시고 저한테 전화 주세요.`+(location.protocol.startsWith("http")?"\n"+location.href.split("#")[0]:"");
  const d=()=>{m.innerHTML=`<h1>누구에게 보낼까요?</h1>${who.map((x,i)=>`<button class="opt" data-w="${i}" aria-pressed="${i===w}" style="${i===w?"background:var(--yel)":""}">${x}</button>`).join("")}<h2>이렇게 보내요</h2><div class="say">${msg()}</div><button class="go" id="sh">카톡·문자로 보내기</button>`;m.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{w=+b.dataset.w;d()});$("#sh").onclick=()=>share(msg())};d()},
+town(){m.innerHTML=`<h1>우리 동네는 어디예요?</h1><p class="s">고른 동네의 기온으로 동파 신호등을 보여 드려요. 이 휴대폰만 기억해요.</p>${Object.keys(TW).map(x=>`<button class="opt" data-t="${x}" style="${x===town?"background:var(--yel)":""}">${x}</button>`).join("")}`;
+ m.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{town=b.dataset.t;try{localStorage.setItem("gh-winter-town",town)}catch{}temp=null;days=null;weather();go("")})},
+cup(){let left=33,iv=null;m.innerHTML=`<h1>종이컵 33초 타이머</h1><p class="s">아주 추운 밤에 물을 얼마나 틀어 둘지 맞춰 보는 타이머예요. 수도꼭지를 틀고 종이컵을 받친 다음 시작을 누르세요.</p><p class="cup" id="n" aria-live="polite">33</p><button class="go" id="go">시작</button><div class="step">33초 만에 종이컵 한 잔이 차면 알맞은 굵기예요. 더 빨리 차면 조금 잠그고, 덜 차면 조금 더 여세요.</div><p class="s" style="font-size:16px">서울시 동파예보제 안내(최저기온 영하 10도 아래일 때)를 따랐어요.</p>`;
+ $("#go").onclick=()=>{clearInterval(iv);left=33;$("#n").textContent=left;$("#go").textContent="다시 시작";iv=setInterval(()=>{left--;const e=$("#n");if(!e)return clearInterval(iv);e.textContent=left;if(left<=0){clearInterval(iv);e.textContent="끝!";navigator.vibrate&&navigator.vibrate(400);speak("33초 됐어요. 컵을 보세요.")}},1000)}},
+send(k){k=L[k]?k:"before";const who=["어머니","아버지","부모님"];let w=2;const u=location.href.split("#")[0];
+ const msg=()=>`${who[w]}, 동파 점검 부탁드려요. 아래를 누르면 할 일이 나와요. 하나씩 누르고 다 하시면 '다 했어요'를 보내 주세요.\n${u}#do/${k}`;
+ const d=()=>{m.innerHTML=`<h1>부모님께 점검표 보내기</h1><p class="s">받으신 분은 큰 글씨로 할 일만 보고 눌러서 체크해요.</p><h2>어떤 집인가요?</h2>${Object.entries(L).map(([x,l])=>`<button class="opt" data-k="${x}" style="${x===k?"background:var(--yel)":""}">${l.n}</button>`).join("")}<h2>누구에게?</h2><div class="two">${who.map((x,i)=>`<button data-w="${i}" style="${i===w?"background:var(--yel)":""}">${x}</button>`).join("")}</div><h2>이렇게 보내요</h2><div class="say">${msg()}</div><button class="go" id="sh">카톡·문자로 보내기</button>`;
+  m.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{w=+b.dataset.w;d()});m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{k=b.dataset.k;d()});$("#sh").onclick=()=>{ev("ask",k);share(msg())}};d()},
+do(k){const l=L[k];if(!l)return go("");const it=l.t.slice(0,5),on=new Set();document.body.classList.add("bigt");
+ m.innerHTML=`<h1>동파 점검 부탁드려요</h1><p class="s">하나씩 하고 눌러 주세요. 다 하면 아래에 '다 했어요' 단추가 나와요.</p>${it.map((x,i)=>`<label class="t"><input type="checkbox" data-i="${i}"><span><b>${x[0]}</b><span>${x[1]}</span></span></label>`).join("")}<div id="f"></div><button class="go w" id="sp">소리로 듣기</button>`;
+ const up=()=>{if(on.size<it.length){$("#f").innerHTML="";return}if(once("d"+k)){ev("done",k);if(ST)ST.kinds.done=(ST.kinds.done||0)+1}const r=homes();const msg=`다 했어요! 우리 집 동파 점검 끝냈어요.${r?` 올겨울 강화 ${r.toLocaleString()}번째 점검 집이래요.`:""}`;
+  $("#f").innerHTML=`<p class="cnt">${msg}</p><button class="go" id="ok">'다 했어요' 보내기</button>`;$("#ok").onclick=()=>share(msg+"\n"+location.href.split("#")[0])};
+ m.querySelectorAll("input").forEach(x=>x.onchange=()=>{x.checked?on.add(+x.dataset.i):on.delete(+x.dataset.i);up()});$("#sp").onclick=()=>speak(it.map(t=>t[0]).join(". "))},
 card(){m.innerHTML=`<h1>겨울나기 카드</h1><p class="s">이름은 적지 않아도 돼요. 카드는 이 휴대폰에서만 만들어져요.</p><input type="text" id="nm" maxlength="10" aria-label="집 이름" placeholder="예) 양지마을 우리 집" style="margin-top:12px"><canvas id="cv" width="900" height="1100" role="img" aria-label="겨울나기 완료 카드"></canvas><button class="go" id="sh">카드 보내기</button><button class="go w" id="dl">사진으로 저장</button>`;
  const c=$("#cv"),x=c.getContext("2d"),im=new Image();const d=()=>{x.fillStyle="#d7ebf6";x.fillRect(0,0,900,1100);x.textAlign="center";x.fillStyle="#123245";const f='"Jua","Malgun Gothic",sans-serif';x.font="54px "+f;x.fillText($("#nm").value.trim()||"우리 집",450,120,820);x.font="92px "+f;x.fillText("겨울나기 준비 끝!",450,235,820);if(im.complete&&im.naturalWidth)x.drawImage(im,50,280,800,600);x.font="42px "+f;x.fillText("계량기 통, 한번 열어 보셨나요?",450,960,820);x.font="32px "+f;const t=new Date;x.fillText(`${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 강화에서`,450,1025,820)};
  im.onload=d;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(house(6).replace("<svg ",'<svg width="800" height="600" '));$("#nm").oninput=d;d();document.fonts&&document.fonts.load('54px "Jua"',"겨울나기").then(()=>$("#cv")&&d()).catch(()=>{});
@@ -142,7 +178,9 @@ card(){m.innerHTML=`<h1>겨울나기 카드</h1><p class="s">이름은 적지 �
 function draw(){window.speechSynthesis&&speechSynthesis.cancel();const [p,...r]=decodeURIComponent(location.hash.slice(1)).split("/");(Object.hasOwn(P,p)?P[p]:P.home)(...r);document.getElementById("back").hidden=!p;scrollTo(0,0)}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
 document.getElementById("back").onclick=()=>history.length>1?history.back():go("");
-addEventListener("hashchange",()=>{draw();m.focus({preventScroll:true})});draw();weather();
+addEventListener("hashchange",()=>{draw();m.focus({preventScroll:true})});try{if(localStorage.getItem("gh-big"))bigT(true)}catch(e){}draw();weather();
+if(once("view"))ev("view");
+fetch(SB+"rpc/stats",{method:"POST",headers:SH,body:'{"a":"winter"}'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ST=j;if(!location.hash.slice(1)){const y=scrollY;draw();showT();scrollTo(0,y)}}).catch(()=>{});
 </script>
 </body>
 </html>

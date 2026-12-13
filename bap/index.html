@@ -52,6 +52,12 @@ label{display:block;font-weight:700;margin-top:14px}
 input,select,textarea{width:100%;background:var(--rice);border:2px solid var(--ink);border-radius:12px;padding:12px;min-height:56px;margin-top:4px;font-weight:400}
 .del{display:block;margin:8px 0 0 auto;text-decoration:underline;min-height:44px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;width:max-content;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+/* 도장판·이웃 */
+.bar{height:16px;background:#e9e2cf;border-radius:8px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--kim)}
+.cell.st{background:#e9eef0}.cell.st.on{background:#fff3cc}.cell em.c{position:absolute;left:8px;top:6px;font-style:normal;font-size:15px;color:var(--sub)}
+.dj{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);width:60px;height:60px;border:4px solid var(--kim);border-radius:50%;color:var(--kim);font:400 24px/52px "Black Han Sans","Malgun Gothic",sans-serif;text-align:center;background:rgba(255,253,246,.9)}
+.go[disabled]{cursor:default}
+.big-on body,body.bigt{font-size:22px}body.bigt .row b{font-size:24px}body.bigt .row small,body.bigt .card dt{font-size:19px}body.bigt .chips button,body.bigt .go{min-height:66px}
 footer{font-size:16px;padding-bottom:36px}footer a{color:inherit}
 @media(max-width:350px){.cell span{font-size:16px}h1{font-size:32px}}
 @media(prefers-reduced-motion:no-preference){.spin{animation:sp .12s linear infinite alternate}@keyframes sp{to{transform:translateY(5px)}}}
@@ -164,6 +170,26 @@ const $=s=>document.querySelector(s),m=$("#m");
 const h=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const get=k=>{try{return JSON.parse(localStorage.getItem("gh-bap-"+k))||[]}catch(e){return[]}};
 const set=(k,v)=>{try{localStorage.setItem("gh-bap-"+k,JSON.stringify(v))}catch(e){}};
+const getO=k=>{try{return JSON.parse(localStorage.getItem("gh-bap-"+k))||{}}catch(e){return{}}};
+const today=()=>new Date().toLocaleDateString("sv"),fmt=d=>{const a=String(d).split("-");return a.length<3?d:`${a[0]}년 ${+a[1]}월 ${+a[2]}일`};
+function once(k){const o=getO("once"),d=today();for(const x in o)if(o[x]!==d)delete o[x];if(o[k]===d)return false;o[k]=d;set("once",o);return true}
+// 여러 사람 숫자를 모으는 무료 저장소(이름·전화번호·위치는 보내지 않음)
+const SB="https://cosqsjknltyyeafvygrv.supabase.co/rest/v1/",SH={apikey:"sb_publishable_sjmiMh7oGg7VOLJ7cYbcSA_-nzoEY7Z","Content-Type":"application/json"};
+function ev(kind,item,town){try{fetch(SB+"ev",{method:"POST",keepalive:true,headers:{...SH,Prefer:"return=minimal"},body:JSON.stringify({app:"bap",kind,item:item||null,town:town||null})}).catch(()=>{})}catch(e){}}
+function sendTip(x){try{fetch(SB+"tip",{method:"POST",headers:{...SH,Prefer:"return=minimal"},body:JSON.stringify({town:x.t,name:x.n,food:x.m,msg:x.s})}).catch(()=>{})}catch(e){}}
+let ST=null;
+function bigT(on){if(on===undefined){on=!document.body.classList.contains("bigt");try{localStorage.setItem("gh-big",on?"1":"")}catch(e){}}document.body.classList.toggle("bigt",on);const b=$("#bigb");if(b){b.setAttribute("aria-pressed",on);b.textContent=on?"글자 보통으로":"글자 크게 보기"}}
+const visits=()=>{const v=getO("visits");get("went").forEach(id=>{if(!v[id])v[id]=1});return v};
+function badge(){const w=get("went"),ps=D.filter(p=>w.includes(p.id)),towns=new Set(ps.map(p=>p.t));get("mine").forEach(x=>{if(!x.f)towns.add(x.t)});
+const n=ps.length,k=towns.size,v=visits();
+const title=k>=13?"강화 한 바퀴":k>=5?"강화 단골":n>=3?"강화 밥 손님":n>=1?"밥집 새내기":"";
+const next=k>=13?"모든 칸을 채웠어요. 정말 대단해요!":k>=5?`13칸을 다 채우면 '강화 한 바퀴' (지금 ${k}칸)`:n>=3?`서로 다른 동네 5칸이면 '강화 단골' (지금 ${k}칸)`:n>=1?`3곳에 도장을 찍으면 '강화 밥 손님' (지금 ${n}곳)`:"'가 봤어요'를 한 번 누르면 첫 칭호가 생겨요.";
+const hid=[["국물","국물 박사"],["카페","카페 산책가"],["고기","고기 굽는 날"],["가족","가족 나들이"]].filter(([q])=>ps.filter(p=>p.k.includes(q)).length>=4).map(x=>x[1]);
+if(Object.values(v).some(c=>c>=3))hid.unshift("단골 도장");return {n,k,towns,title,next,hid}}
+const POS={"양도면":"grid-column:2;grid-row:4","불은면":"grid-column:3;grid-row:4","화도면":"grid-column:2;grid-row:5","길상면":"grid-column:3;grid-row:5"};
+const tips=t=>ST?ST.tips.filter(x=>!t||x.t===t):[];
+const tipRow=x=>{const f=["교동면","서도면"].includes(x.t)&&tips(x.t).slice(-1)[0]===x;return `<div class="card"><b class="b" style="font-size:22px">${h(x.n)}</b>${x.m?`<p>${h(x.m)}</p>`:""}${x.s?`<p>${h(x.s)}</p>`:""}<small>${h(x.t)} · 이웃 추천 · ${fmt(x.d)}${f?" · 빈칸을 채운 첫 이웃":""}</small></div>`};
+const redraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
 let tt;function toast(s){const t=$("#toast");t.textContent=s;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2600)}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("복사했어요. 카톡에 붙여 넣으세요.")}catch(e){toast("글을 길게 눌러 복사해 주세요.")}}
 async function share(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}copy(t)}
@@ -176,50 +202,83 @@ const mineRow=(x,i)=>`<div class="card"><b class="b" style="font-size:22px">${h(
 function del(i){const a=get("mine");a.splice(i,1);set("mine",a);draw()}
 const P={
 home(){const went=get("went"),mine=get("mine"),full=BOX.filter(t=>D.some(p=>p.t===t&&went.includes(p.id))||mine.some(x=>x.t===t&&!x.f)).length;
-return `<h1>오늘은 어디서<br>밥 드실래요?</h1><p class="s">집 고치러 다니며 먹은 밥집을 도시락에 담았습니다.</p>
+const bg=document.body.classList.contains("bigt");return `<button id="bigb" class="del" style="margin:0 0 4px auto" aria-pressed="${bg}" onclick="bigT()">${bg?"글자 보통으로":"글자 크게 보기"}</button><h1>오늘은 어디서<br>밥 드실래요?</h1><p class="s">집 고치러 다니며 먹은 밥집을 도시락에 담았습니다.</p>${nb()}
 <div class="tab" role="group" aria-label="보고 싶은 곳">${[["","모두"],["식당","식당"],["카페","카페"]].map(([v,l])=>`<button aria-pressed="${V===v}" onclick="view('${v}')">${l} ${D.filter(p=>!v||(v==="카페")===p.c).length}곳</button>`).join("")}</div>
-<div class="box">${BOX.map(t=>{const a=D.filter(p=>p.t===t&&inV(p)),n=a.length,e=V?0:mine.filter(x=>x.t===t).length,im=a.some(p=>p.id===COVER[t])?COVER[t]:a[0]&&a[0].id;
-const pos={"양도면":"grid-column:2;grid-row:4","불은면":"grid-column:3;grid-row:4","화도면":"grid-column:2;grid-row:5","길상면":"grid-column:3;grid-row:5"}[t]||"";
+<div class="box">${BOX.map(t=>{const a=D.filter(p=>p.t===t&&inV(p)),n=a.length,e=V?0:mine.filter(x=>x.t===t).length+tips(t).length,im=a.some(p=>p.id===COVER[t])?COVER[t]:a[0]&&a[0].id;
+const pos=POS[t]||"";
 return n||e?`<button class="cell" style="${pos}" onclick="go('t/${t}')" aria-label="${t} ${V||"밥집"} ${n+e}곳">${im?`<img src="img/${im}.jpg" alt="">`:""}<span>${t}</span><i>${n+e}곳</i></button>`:`<button class="cell no" onclick="go('add/${t}')" aria-label="${t}은 비어 있어요. 아는 ${V||"밥집"} 알려 주기"><em>아는 ${V||"집"}<br>있나요?</em><span>${t}</span></button>`}).join("")}
 <button class="any" onclick="pick()">${face}<b>아무거나<br>골라 줘!</b></button></div>
-<p class="s">강화 지도를 도시락 모양으로 쉽게 그렸어요. 위쪽이 북쪽입니다.${full?` <b>지금까지 13칸 중 ${full}칸을 맛봤어요.</b>`:""}</p>
+<p class="s">강화 지도를 도시락 모양으로 쉽게 그렸어요. 위쪽이 북쪽입니다.</p>${(()=>{const b=badge();return `<button class="go" onclick="go('dojang')">${b.title?`내 도장판 보기 · 칭호 '${b.title}'`:"내 도장판 보기 · 가 본 집에 도장 찍기"}${full?` · ${full}칸`:""}</button>`})()}
 <h2>무엇이 당기세요?</h2><div class="chips">${Object.keys(K).map(k=>`<button onclick="go('k/${k}')">${K[k]}</button>`).join("")}</div>
 <h2>우리 동네 밥집도 알려 주세요</h2><p>추천을 쓰면 링크가 만들어집니다. 받은 사람이 열면 그 사람 도시락에도 담겨요.</p><button class="go r" onclick="go('add')">아는 밥집 추천하기</button>
-${mine.length?`<h2>모인 추천</h2>`+mine.map(mineRow).join(""):""}`},
+${tips().length?`<h2>이웃이 채운 밥집</h2><p class="s">이웃이 보내 준 추천을 확인해서 올렸어요.</p>`+tips().map(tipRow).join(""):""}
+${mine.length?`<h2>내 휴대폰에 모인 추천</h2>`+mine.map(mineRow).join(""):""}`},
+dojang(){const b=badge(),w=get("went");
+return `<h1>내 도시락 도장판</h1><p class="s">'가 봤어요'를 누르면 그 동네 칸에 도장이 찍혀요. 기록은 이 휴대폰에만 남아요.</p>
+<div class="box">${BOX.map(t=>{const a=D.filter(p=>p.t===t),v=a.filter(p=>w.includes(p.id)).length,on=b.towns.has(t);
+return `<button class="cell st${on?" on":""}" style="${POS[t]||""}" onclick="go('t/${t}')" aria-label="${t} ${on?"도장 있음":"아직 없음"}"><em class="c">${a.length?`${v}/${a.length}곳`:"빈칸"}</em>${on?`<b class="dj" aria-hidden="true">꾹</b>`:""}<span>${t}</span></button>`}).join("")}</div>
+<div class="card"><dl><dt>지금 칭호</dt><dd>${b.title||"아직 없어요"}</dd><dt>다음 칭호</dt><dd>${b.next}</dd><dt>숨은 도장</dt><dd style="margin:0">${b.hid.length?b.hid.join(", "):"아직 없어요. 같은 집에 세 번 가거나, 국물집·카페를 여러 곳 가 보세요."}</dd></dl></div>
+<p class="s">가 본 집 ${b.n}곳 · 동네 ${b.k}칸. 같은 집에 또 가면 그 집 화면에서 '오늘 또 왔어요'를 눌러 주세요. 세 번이면 단골 도장이에요.</p>
+<button class="go r" onclick="card()">나의 강화 도시락 카드 만들기</button><p class="s" style="font-size:17px">휴대폰을 바꾸면 기록이 사라질 수 있어요. 카드 그림을 저장해 두면 기록이 남아요.</p>`},
 t(t){const a=D.filter(p=>p.t===t),x=get("mine");
-const g=(c,l)=>{const b=a.filter(p=>p.c===c);return b.length?`<h2>${l} ${b.length}곳</h2>`+b.map(row).join(""):""},f=g(false,"식당"),c=g(true,"카페");return `<h1>${h(t)} 밥집</h1>${a.length?`<button class="go r" onclick="pick('${h(t)}')">이 동네에서 골라 줘!</button>`:""}${V==="카페"?c+f:f+c}${x.map((y,i)=>y.t===t?mineRow(y,i):"").join("")}<button class="go w" onclick="go('add/${h(t)}')">${h(t)}에 아는 집 추천하기</button>`},
+const g=(c,l)=>{const b=a.filter(p=>p.c===c);return b.length?`<h2>${l} ${b.length}곳</h2>`+b.map(row).join(""):""},f=g(false,"식당"),c=g(true,"카페");return `<h1>${h(t)} 밥집</h1>${a.length?`<button class="go r" onclick="pick('${h(t)}')">이 동네에서 골라 줘!</button>`:""}${V==="카페"?c+f:f+c}${tips(t).length?`<h2>이웃이 채운 집</h2>`+tips(t).map(tipRow).join(""):""}${x.map((y,i)=>y.t===t?mineRow(y,i):"").join("")}<button class="go w" onclick="go('add/${h(t)}')">${h(t)}에 아는 집 추천하기</button>`},
 k(k){const a=D.filter(p=>p.k.includes(k));return `<h1>${K[k]}</h1><button class="go r" onclick="pick('${k}')">이 중에서 골라 줘!</button>${a.map(row).join("")}`},
-r(id){const p=D.find(x=>x.id===id),w=get("went").includes(id);
+r(id){const p=D.find(x=>x.id===id),w=get("went").includes(id),vn=visits()[id]||0,wk=ST&&ST.week[id],al=ST&&ST.alive[id],base=ASK.includes(id)?"":"2026-12-10",last=al&&al[1]>base?al[1]:base;
 const msg=`오늘 여기 어때요?\n${p.n} (강화 ${p.t})\n추천: ${p.m}\n"${p.s}"\n\n현장 밥집 지도에서 보기\n${here()}#r/${id}`;P.msg=msg;
 return `<img class="big" src="img/${id}.jpg" alt="${h(p.n)} 사진"><h1 style="margin-top:14px">${h(p.n)}</h1>
-<div class="card"><p>${h(p.s)}</p></div>${ASK.includes(id)?`<div class="card"><p><b>아직 영업하는지 확인하지 못했어요.</b> 가기 전에 꼭 전화나 지도로 확인해 주세요.</p></div>`:""}${SP.includes(id)?`<p class="s">체험단 등으로 음식값을 일부 지원받고 쓴 글이에요.</p>`:""}<dl class="card"><dt>추천 음식</dt><dd>${h(p.m)}</dd><dt>동네</dt><dd>${p.t} ${kd(p)}</dd><dt>블로그에 쓴 때</dt><dd style="margin:0">${p.d.replace(".","년 ")}월</dd></dl>
+<div class="card"><p>${h(p.s)}</p></div>${wk?`<p class="s"><b>이번 주 이웃 ${wk}명이 다녀갔어요.</b></p>`:""}${ASK.includes(id)?`<div class="card"><p><b>아직 영업하는지 확인하지 못했어요.</b> 가기 전에 꼭 전화나 지도로 확인해 주세요.</p></div>`:""}${SP.includes(id)?`<p class="s">체험단 등으로 음식값을 일부 지원받고 쓴 글이에요.</p>`:""}<dl class="card"><dt>추천 음식</dt><dd>${h(p.m)}</dd><dt>동네</dt><dd>${p.t} ${kd(p)}</dd><dt>블로그에 쓴 때</dt><dd style="margin:0">${p.d.replace(".","년 ")}월</dd></dl>
 <button class="go r" onclick="share(P.msg)">같이 가자고 보내기</button>
 <a class="go" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent("강화 "+p.n)}">길 찾기·영업 확인 (네이버 지도)</a>
-<button class="go w${w?" on":""}" aria-pressed="${w}" onclick="went('${id}')">${w?"가 봤어요 ✓":"가 봤으면 눌러 주세요"}</button>
+${w?`<button class="go on" disabled>가 봤어요 ✓ 도장 ${vn}개</button><button class="go w" onclick="again('${id}')">오늘 또 왔어요 (도장 하나 더)</button><button class="del" onclick="unwent('${id}')">잘못 눌렀어요</button>`:`<button class="go w" onclick="went('${id}')">가 봤으면 눌러 주세요 (도장 찍기)</button>`}
+<div class="card"><p><b>지금도 영업하나요?</b></p><p style="font-size:17px;color:var(--sub)">${last?`마지막 확인 ${fmt(last)}${al&&al[1]>=base?` · 이웃 확인 ${al[0]}번`:" · 지도에서 확인"}`:"아직 확인한 이웃이 없어요"}</p><div class="chips" style="margin-top:8px">${[["biz_open","아직 영업해요"],["biz_closed","문 닫았어요"],["biz_moved","이사 갔어요"],["biz_unsure","잘 모르겠어요"]].map(([k,l])=>`<button onclick="alive('${id}','${k}')">${l}</button>`).join("")}</div></div>
 <a class="go w" target="_blank" rel="noopener" href="https://blog.naver.com/jaebuly7/${id}">블로그에서 사진 더 보기</a>
 <button class="go w" onclick="pick(P.last)">다른 집 골라 줘</button>`},
 add(t){return `<h1>아는 밥집 추천하기</h1><p class="s">칸을 채우면 추천 링크가 만들어져요. 전화번호나 다른 사람 이름은 적지 마세요.</p>
 <form onsubmit="save(event)"><label>어느 동네예요?<select name="t">${BOX.map(x=>`<option${x===t?" selected":""}>${x}</option>`).join("")}</select></label>
 <label>밥집 이름<input name="n" required maxlength="20"></label><label>무엇이 맛있어요?<input name="m" required maxlength="24"></label><label>한마디<input name="s" required maxlength="60" placeholder="예: 겨울에 먹으면 최고예요"></label>
-<button class="go r">도시락에 담기</button></form>`},
+<label style="font-weight:400;display:flex;gap:12px;align-items:center"><input type="checkbox" name="pub" checked style="width:30px;min-height:30px;margin:0;flex:none"> 모두의 지도에도 올려 주세요. 확인한 뒤 하루 안에 올라가요.</label>
+<button class="go r">도시락에 담기</button></form><p class="s" style="font-size:17px">이름·전화번호는 받지 않아요.</p>`},
 got(q){let x;try{x=clean(JSON.parse(decodeURIComponent(q)))}catch(e){}if(!x)return `<h1>추천을 열지 못했어요</h1><p class="s">링크가 잘렸을 수 있어요. 보낸 분께 다시 받아 주세요.</p><button class="go" onclick="go('')">밥집 지도 보기</button>`;
 P.in=x;return `<h1>이웃이 밥집을<br>추천했어요</h1><div class="card"><h2 style="margin:0 0 6px">${h(x.n)}</h2><p><b>${h(x.m)}</b></p><p>${h(x.s)}</p><small>${h(x.t)}</small></div><button class="go r" onclick="take()">내 도시락에 담기</button><button class="go w" onclick="go('')">밥집 지도만 보기</button>`},
 done(){const x=P.out;if(!x)return P.home();P.msg=`${x.t}에 제가 아는 밥집이에요.\n${x.n} – ${x.m}\n"${x.s}"\n\n내 도시락에 담기\n${here()}#got/${encodeURIComponent(JSON.stringify({t:x.t,n:x.n,m:x.m,s:x.s}))}`;
-return `<h1>도시락에 담았어요!</h1><p class="s">이웃에게도 보내 보세요. 링크를 열면 그 사람 도시락에도 담을 수 있어요.</p><div class="card"><h2 style="margin:0">${h(x.n)}</h2><p>${h(x.m)}</p><p>${h(x.s)}</p></div><button class="go r" onclick="share(P.msg)">추천 보내기</button><button class="go w" onclick="copy(P.msg)">글 복사하기</button><button class="go w" onclick="go('')">도시락 보기</button>`}};
+return `<h1>도시락에 담았어요!</h1><p class="s">${x.pub?"모두의 지도에는 확인한 뒤 올라가요. ":""}이웃에게도 보내 보세요. 링크를 열면 그 사람 도시락에도 담을 수 있어요.</p><div class="card"><h2 style="margin:0">${h(x.n)}</h2><p>${h(x.m)}</p><p>${h(x.s)}</p></div><button class="go r" onclick="share(P.msg)">추천 보내기</button><button class="go w" onclick="copy(P.msg)">글 복사하기</button><button class="go w" onclick="go('')">도시락 보기</button>`}};
 function clean(x){if(!x||!BOX.includes(x.t))return;const c=(s,n)=>String(s||"").trim().slice(0,n),o={t:x.t,n:c(x.n,20),m:c(x.m,24),s:c(x.s,60)};return o.n&&o.m?o:undefined}
 function put(x){const a=get("mine");if(!a.some(y=>y.t===x.t&&y.n===x.n&&y.s===x.s))a.push(x);set("mine",a.slice(-60))}
-function save(e){e.preventDefault();const x=clean(Object.fromEntries(new FormData(e.target)));if(!x)return toast("빈칸을 채워 주세요.");put(x);P.out=x;go("done")}
-function take(){put({...P.in,f:1});toast("도시락에 담았어요.");go("")}
-function went(id){let a=get("went");a=a.includes(id)?a.filter(x=>x!==id):[...a,id];set("went",a);const y=scrollY;draw();scrollTo(0,y)}
+function save(e){e.preventDefault();const x=clean(Object.fromEntries(new FormData(e.target)));if(!x)return toast("빈칸을 채워 주세요.");put(x);const pub=e.target.pub&&e.target.pub.checked;if(pub)sendTip(x);ev("rec",null,x.t);P.out={...x,pub};go("done")}
+function take(){put({...P.in,f:1});ev("got",null,P.in.t);toast("도시락에 담았어요.");go("")}
+function went(id){const p=D.find(x=>x.id===id),b=badge().title,a=get("went");if(a.includes(id))return;a.push(id);set("went",a);const v=getO("visits");v[id]=1;set("visits",v);
+if(once("w"+id)){ev("went",id,p.t);if(ST){ST.kinds.went=(ST.kinds.went||0)+1;ST.week[id]=(ST.week[id]||0)+1}}const t=badge().title;redraw();toast(t!==b?`새 칭호를 받았어요: ${t}!`:"도장을 찍었어요. 도장판에서 보세요.")}
+function again(id){const p=D.find(x=>x.id===id);if(!once("w"+id))return toast("오늘은 이미 찍었어요. 다음에 또 오세요.");const v=getO("visits");v[id]=(v[id]||1)+1;set("visits",v);ev("went",id,p.t);redraw();toast(v[id]===3?"단골 도장을 받았어요!":`${v[id]}번째 도장을 찍었어요.`)}
+function unwent(id){set("went",get("went").filter(x=>x!==id));const v=getO("visits");delete v[id];set("visits",v);redraw()}
+function alive(id,k){const p=D.find(x=>x.id===id);if(!once("a"+id))return toast("오늘은 이미 알려 주셨어요. 고맙습니다.");ev(k,id,p.t);
+if(k==="biz_open"&&ST){const o=ST.alive[id]||[0,""];ST.alive[id]=[o[0]+1,today()];redraw()}
+toast(k==="biz_open"?"고맙습니다! 마지막 확인 날짜를 오늘로 바꿨어요.":k==="biz_unsure"?"괜찮아요. 고맙습니다.":"고맙습니다. 확인한 뒤 지도에 반영할게요.")}
+function nb(){if(!ST)return "";const N=ST.kinds.went||0,g=[100,300,1000,3000,10000].find(x=>x>N)||N,hot=Object.entries(ST.week).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>D.find(p=>p.id===id)).filter(Boolean);
+return `<div class="card" style="margin-top:16px"><p><b>이웃들이 '가 봤어요'를 ${N.toLocaleString()}번 눌렀어요.</b></p><div class="bar" role="img" aria-label="목표 ${g}번 중 ${N}번"><i style="width:${Math.min(100,N/g*100)}%"></i></div><small style="color:var(--sub)">다음 목표 ${g.toLocaleString()}번${ST.kinds.view?` · 이 지도가 열린 날 ${ST.kinds.view.toLocaleString()}번`:""}</small>${hot.length?`<p style="margin-top:8px;font-size:18px">이번 주 이웃이 많이 간 집: ${hot.map(p=>`<a href="#r/${p.id}" style="color:inherit">${h(p.n)}</a>`).join(" · ")}</p>`:""}</div>`}
+// 나의 강화 도시락 카드
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+const CP={"교동면":[0,0],"양사면":[1,0],"송해면":[2,0],"삼산면":[0,1],"하점면":[1,1],"강화읍":[2,1],"서도면":[0,2],"내가면":[1,2],"선원면":[2,2],"양도면":[1,3],"불은면":[2,3],"화도면":[1,4],"길상면":[2,4]};
+async function card(){const b=badge(),c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),F='"Black Han Sans","Malgun Gothic",sans-serif',G='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+x.fillStyle="#ffd24a";x.fillRect(0,0,1080,1350);x.fillStyle="#2a1c12";x.font="400 76px "+F;x.fillText("나의 강화 도시락",70,140);x.font="700 40px "+G;x.fillText(b.title?`칭호: ${b.title}`:"첫 도장을 기다리는 중",70,210);
+x.fillStyle="#aab5b9";x.beginPath();x.roundRect(60,250,960,870,40);x.fill();x.fillStyle="#cdd5d8";x.beginPath();x.roundRect(76,266,928,838,30);x.fill();
+for(const t in CP){const [cx,cy]=CP[t],X=92+cx*304,Y=282+cy*164,on=b.towns.has(t);x.fillStyle=on?"#fff3cc":"#e9eef0";x.beginPath();x.roundRect(X,Y,288,150,20);x.fill();
+x.fillStyle="#2a1c12";x.font="700 34px "+G;x.fillText(t,X+18,Y+136);if(on){x.save();x.translate(X+200,Y+62);x.rotate(-.2);x.strokeStyle="#b52d1b";x.lineWidth=7;x.beginPath();x.arc(0,0,48,0,7);x.stroke();x.fillStyle="#b52d1b";x.font="400 44px "+F;x.textAlign="center";x.fillText("꾹",0,16);x.restore()}}
+x.fillStyle="#b52d1b";x.beginPath();x.roundRect(92,774,288,314,20);x.fill();x.fillStyle="#fff";x.font="400 54px "+F;x.fillText(`${b.n}곳`,124,880);x.font="700 34px "+G;x.fillText(`동네 ${b.k}칸`,124,940);x.fillText("맛봤어요",124,990);
+x.fillStyle="#2a1c12";x.font="700 32px "+G;x.fillText(b.hid.length?"숨은 도장: "+b.hid.join(", "):"강화 밥집 도장 모으는 중",70,1180);x.font="400 28px "+G;x.fillText("현장 밥집 지도 · jaebuly7.github.io/ganghwa-ai/bap",70,1270);
+const blob=await new Promise(r=>c.toBlob(r,"image/png")),f=new File([blob],"나의-강화-도시락.png",{type:"image/png"});ev("card");
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:"나의 강화 도시락 "+here()});return}catch(e){if(e.name==="AbortError")return}}
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click();toast("카드 그림을 저장했어요.")}
 let busy;function pick(w){if(busy)return;P.last=w;let a=D.filter(p=>w?p.t===w||p.k.includes(w):inV(p));if(a.length>1)a=a.filter(p=>location.hash!=="#r/"+p.id);if(!a.length)return;
 const p=a[Math.random()*a.length|0];if(matchMedia("(prefers-reduced-motion:reduce)").matches){go("r/"+p.id);return}
 busy=1;m.innerHTML=`<div style="text-align:center;padding-top:90px"><div class="spin" style="width:190px;margin:0 auto">${face}</div><h1 style="margin-top:22px">도시락 여는 중…</h1></div>`;scrollTo(0,0);new Image().src=`img/${p.id}.jpg`;
 setTimeout(()=>{busy=0;location.hash==="#r/"+p.id?draw():go("r/"+p.id)},900)}
 function draw(){let x=location.hash.slice(1),i=x.indexOf("/"),k=i<0?x:x.slice(0,i),v=i<0?"":x.slice(i+1);if(k!=="got"){try{v=decodeURIComponent(v)}catch(e){v=""}}
-const ok=k==="t"?BOX.includes(v):k==="k"?!!K[v]:k==="r"?D.some(p=>p.id===v):["add","got","done"].includes(k);
+const ok=k==="t"?BOX.includes(v):k==="k"?!!K[v]:k==="r"?D.some(p=>p.id===v):["add","got","done","dojang"].includes(k);
 $("#back").hidden=!ok;m.innerHTML=ok?P[k](v):P.home();scrollTo(0,0)}
 $("#back").onclick=()=>history.length>1?history.back():go("");
-addEventListener("hashchange",()=>{busy=0;draw();m.focus({preventScroll:true})});draw();
+addEventListener("hashchange",()=>{busy=0;draw();m.focus({preventScroll:true})});try{if(localStorage.getItem("gh-big"))bigT(true)}catch(e){}draw();
+if(once("view"))ev("view");
+fetch(SB+"rpc/stats",{method:"POST",headers:SH,body:'{"a":"bap"}'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ST=j;if(["","t","r","dojang"].includes(location.hash.slice(1).split("/")[0]))redraw()}).catch(()=>{});
 </script>
 </body>
 </html>
