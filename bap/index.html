@@ -183,7 +183,7 @@ const GEO={"224508582619":[37.74512,126.48508],"224511083645":[37.74811,126.4806
 const km=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return 6371*Math.hypot(x,y)};
 const near=id=>GEO[id]?D.filter(q=>q.id!==id&&GEO[q.id]).map(q=>[km(GEO[id],GEO[q.id]),q]).sort((a,b)=>a[0]-b[0]).slice(0,3):[];
 // 일하는 사람 꼬리표
-const TG=["아침 일찍 열어요","주차 넓어요","작업복 괜찮아요","빨리 나와요"];
+const TG=["아침 일찍 열어요","주차 넓어요","혼밥 괜찮아요","빨리 나와요"];
 const tagN=(id,i)=>ST&&ST.tags?ST.tags[id+"-"+i]||0:0;
 function tag(id,i){const a=get("tags"),k=id+"-"+i;if(a.includes(k))return toast("이미 눌러 주셨어요. 고맙습니다.");a.push(k);set("tags",a);ev("tag",k,D.find(x=>x.id===id).t);if(ST){ST.tags=ST.tags||{};ST.tags[k]=(ST.tags[k]||0)+1}toast("이웃들에게 보여 줄게요. 고맙습니다!");redraw()}
 function speak(s){if(!window.speechSynthesis){if(KK)return openOut();return toast("이 창에서는 소리가 안 나요. 크롬이나 삼성 인터넷으로 열어 주세요.")}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}
