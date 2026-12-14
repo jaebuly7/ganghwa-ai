@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다 같이 풀어요 · 강화 집 상식 OX</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#175a9c;color:#fff;font:1.7vw/1.35 "Pretendard","Malgun Gothic",sans-serif;min-height:100vh;display:grid;grid-template-columns:38% 1fr;gap:3vw;padding:3vw;word-break:keep-all}
+h1,h2,.n{font-family:"Do Hyeon","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15}
+h1{font-size:4vw}h2{font-size:2.2vw;margin:1.3vw 0 .4vw}
+.qr{background:#fff;border-radius:2vw;padding:1vw;margin-top:1.5vw;width:min(100%,62vh)}.qr img{display:block;width:100%}
+.s{opacity:.85;margin-top:.8vw}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}
+.box{background:#0e3d6d;border-radius:1.6vw;padding:1vw 1.6vw}.box small{display:block;opacity:.8}.n{font-size:4.6vw;color:#ffd84d}
+.bar{display:grid;grid-template-columns:11vw 1fr 4vw;align-items:center;gap:1vw;margin-top:.35vw}
+.bar i{display:block;height:1.9vw;border-radius:1vw;background:#ffd84d;min-width:.6vw;transition:width .6s}.bar.v i{background:#8fd3a5}
+.bar b{text-align:right}
+.url{font-size:1.2vw;opacity:.8;margin-top:1vw;word-break:break-all}
+</style></head><body>
+<section><h1>다 같이 풀어요!</h1><p class="s">휴대폰 카메라로 찍으면 바로 열려요. 앱 설치도, 이름도 필요 없어요.</p><div class="qr"><img id="qr" alt="참여 주소 QR"></div><p class="url" id="u"></p></section>
+<section><div class="top"><div class="box"><small>참여한 사람</small><span class="n" id="cnt">0</span><span>명</span></div><div class="box"><small>평균 점수 (5점 만점)</small><span class="n" id="avg">-</span><span>점</span></div></div>
+<h2>강화 집 상식 OX 점수</h2><div id="q"></div><h2>강화 겨울 국물 3파전</h2><div id="v"></div></section>
+<script>
+const r=(location.search.match(/r=(\d{4})/)||[])[1]||"1226",U="https://jaebuly7.github.io/ganghwa-ai/fix/#room/"+r;
+document.getElementById("u").textContent=U;const qi=document.getElementById("qr");qi.src="qr"+r+".png";qi.onerror=()=>{qi.parentNode.style.display="none"};
+const SB="https://cosqsjknltyyeafvygrv.supabase.co/rest/v1/",SH={apikey:"sb_publishable_sjmiMh7oGg7VOLJ7cYbcSA_-nzoEY7Z","Content-Type":"application/json"};
+const VT=["맑은 곰탕","얼큰 해장국","옛날 육개장"];
+const bars=(l,max,cls)=>l.map(([k,n])=>`<div class="bar ${cls}"><span>${k}</span><i style="width:${max?n/max*100:0}%"></i><b>${n}</b></div>`).join("");
+async function tick(){try{const j=await (await fetch(SB+"rpc/room",{method:"POST",headers:SH,body:JSON.stringify({r})})).json();
+ const q=[0,1,2,3,4,5].map(s=>[s+"점",j.q[s]||0]),N=q.reduce((a,x)=>a+x[1],0),S=q.reduce((a,x,i)=>a+x[1]*i,0);
+ document.getElementById("cnt").textContent=N;document.getElementById("avg").textContent=N?(S/N).toFixed(1):"-";
+ document.getElementById("q").innerHTML=bars(q.slice().reverse(),Math.max(1,...q.map(x=>x[1])),"");
+ const v=VT.map((t,i)=>[t,j.v[i]||0]);document.getElementById("v").innerHTML=bars(v,Math.max(1,...v.map(x=>x[1])),"v")}catch(e){}}
+tick();setInterval(tick,3000);
+</script></body></html>

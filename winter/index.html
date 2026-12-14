@@ -56,6 +56,8 @@ body.bigt{font-size:22px}body.bigt h1{font-size:36px}body.bigt .opt,body.bigt .g
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.two button{background:#fff;border-radius:12px;min-height:56px;padding:8px;text-align:center;font-weight:700}
 .cnt{background:#fff;border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700}
 .cup{font:400 120px/1 "Jua","Malgun Gothic",sans-serif;text-align:center;margin:20px 0}
+.tg{display:inline-block;border-radius:20px;padding:1px 10px;font-size:15px;font-weight:700;margin-top:4px;background:#e1f2e6;color:#1f6b4a}.tg.k{background:#fde3dc;color:#84230f}
+.src{font-size:16px;color:var(--sub);margin-top:8px}.src a{color:inherit}
 @media(prefers-reduced-motion:no-preference){.cold #body{animation:sh .16s linear infinite alternate}@keyframes sh{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}}
 </style>
 </head>
@@ -95,7 +97,8 @@ const C=[
 ["again","녹인 집이 이틀 뒤 또 얼었어요","녹이고 그대로 두면 다시 업니다. 녹인 날 바로 감싸거나 물을 빼세요.","223302731736"],
 ["meter","얼기 전에 전화한 농막","추워지기 전에 온수와 냉수 배관의 물을 모두 빼 두었습니다.","222943506337"]];
 const TEL=`<a class="go" href="tel:0327203900">강화수도사업소 032-720-3900</a><a class="go w" href="tel:032120">인천시 콜센터 032-120</a>`;
-const NO=`<div class="no"><b>하지 마세요</b><br>토치나 헤어드라이어로 녹이지 마세요. 불이 나거나 계량기가 깨질 수 있어요. 끓는 물도 붓지 마세요.</div>`;
+const NO=`<div class="no"><b>하지 마세요</b><br>토치나 헤어드라이어로 녹이지 마세요. 불이 나거나 계량기가 깨질 수 있어요. 끓는 물도 붓지 마세요.<p class="src">근거: <a href="https://www.incheon.go.kr/water/WA020101/2062665" target="_blank" rel="noopener">인천시 상수도사업본부 동파 안내</a> · 강화 집수리 현장 경험</p></div>`;
+const TGW=t=>/기사/.test(t)?'<span class="tg k">기사님께</span>':'<span class="tg">혼자 해도 돼요</span>';
 const m=document.getElementById("m"),$=s=>m.querySelector(s);let temp=null,days=null,ST=null;
 // 읍면 대략 가운데 위치(동네 기온용)
 const TW={"강화읍":[37.747,126.488],"선원면":[37.72,126.48],"불은면":[37.69,126.493],"길상면":[37.64,126.502],"화도면":[37.62,126.43],"양도면":[37.66,126.43],"내가면":[37.715,126.39],"하점면":[37.765,126.42],"양사면":[37.795,126.4],"송해면":[37.775,126.46],"교동면":[37.78,126.28],"삼산면":[37.72,126.32],"서도면":[37.66,126.18]};
@@ -144,7 +147,7 @@ ${homes()!==null?`<p class="cnt">${homes()?`올겨울 강화에서 ${homes().toL
 <h2>강화에서 정말 있었던 일</h2><p class="s">집수리하며 겨울에 만난 현장이에요.</p>${C.map(c=>`<article class="case"><img src="img/${c[0]}.jpg" alt="${c[1]}" loading="lazy"><div><h3 class="j">${c[1]}</h3><p>${c[2]}</p><a href="https://blog.naver.com/jaebuly7/${c[3]}" target="_blank" rel="noopener">블로그에서 사진 더 보기</a></div></article>`).join("")}
 <h2>부모님 댁도 챙겨 드릴까요?</h2><button class="go" data-go="hello">안부 문자 만들기</button>`;showT()},
 list(k){const l=L[k];if(!l)return go("");const on=new Set(load(k));
- m.innerHTML=`<div id="h"></div><h1>${l.n}</h1><div class="bar"><i id="b"></i></div><p class="s" id="c" aria-live="polite"></p>${l.t.map((t,i)=>`<label class="t"><input type="checkbox" data-i="${i}" ${on.has(i)?"checked":""}><span><b>${t[0]}</b><span>${t[1]}</span></span></label>`).join("")}<div id="f"></div><button class="go w" id="sp">소리로 듣기</button><button class="go w" data-go="send/${k}">부모님께 이 점검표 보내기</button>`;
+ m.innerHTML=`<div id="h"></div><h1>${l.n}</h1><div class="bar"><i id="b"></i></div><p class="s" id="c" aria-live="polite"></p>${l.t.map((t,i)=>`<label class="t"><input type="checkbox" data-i="${i}" ${on.has(i)?"checked":""}><span><b>${t[0]}</b><span>${t[1]}</span>${TGW(t[0])}</span></label>`).join("")}<div id="f"></div><button class="go w" id="sp">소리로 듣기</button><button class="go w" data-go="send/${k}">부모님께 이 점검표 보내기</button>`;
  const up=()=>{const n=on.size;$("#h").innerHTML=house(n);$("#b").style.width=n/l.t.length*100+"%";$("#c").textContent=n===l.t.length?"다 했어요! 우리 집이 따뜻해졌어요.":`${l.t.length}개 중 ${n}개 마쳤어요`;if(n===l.t.length&&once("c"+k)){ev("check",k);if(ST)ST.kinds.check=(ST.kinds.check||0)+1;up.rank=homes()}$("#f").innerHTML=n===l.t.length?`${up.rank?`<p class="cnt">올겨울 강화 ${up.rank.toLocaleString()}번째 점검 집이에요!</p>`:""}<button class="go" data-go="card">겨울나기 카드 만들기</button>`:""};up();
  m.querySelectorAll("input").forEach(x=>x.onchange=()=>{x.checked?on.add(+x.dataset.i):on.delete(+x.dataset.i);save(k,[...on]);up()});$("#sp").onclick=()=>speak(l.t.map(t=>t.join(". ")).join(" "))},
 ask(i){const Q=[["어떤 물을 쓰는 집인가요?",["수돗물","ask/1"],["지하수","well"],["잘 모르겠어요","ask/1"]],["다른 수도꼭지도 안 나오나요?",["한 곳만 안 나와요","melt/one"],["집 전체가 안 나와요","ask/2"]],["이웃집은 물이 나오나요?",["이웃집도 안 나와요","cut"],["이웃집은 나와요","ask/3"],["물어볼 곳이 없어요","ask/3"]],["계량기를 봐 주세요. 깨졌거나 물이 새나요?",["깨졌거나 새요","burst"],["멀쩡해 보여요","melt/all"],["계량기를 못 찾겠어요","cut"]]];const q=Q[i];if(!q)return go("");
@@ -165,7 +168,7 @@ send(k){k=L[k]?k:"before";const who=["어머니","아버지","부모님"];let w=
  const d=()=>{m.innerHTML=`<h1>부모님께 점검표 보내기</h1><p class="s">받으신 분은 큰 글씨로 할 일만 보고 눌러서 체크해요.</p><h2>어떤 집인가요?</h2>${Object.entries(L).map(([x,l])=>`<button class="opt" data-k="${x}" style="${x===k?"background:var(--yel)":""}">${l.n}</button>`).join("")}<h2>누구에게?</h2><div class="two">${who.map((x,i)=>`<button data-w="${i}" style="${i===w?"background:var(--yel)":""}">${x}</button>`).join("")}</div><h2>이렇게 보내요</h2><div class="say">${msg()}</div><button class="go" id="sh">카톡·문자로 보내기</button>`;
   m.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{w=+b.dataset.w;d()});m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{k=b.dataset.k;d()});$("#sh").onclick=()=>{ev("ask",k);share(msg())}};d()},
 do(k){const l=L[k];if(!l)return go("");const it=l.t.slice(0,5),on=new Set();document.body.classList.add("bigt");
- m.innerHTML=`<h1>동파 점검 부탁드려요</h1><p class="s">하나씩 하고 눌러 주세요. 다 하면 아래에 '다 했어요' 단추가 나와요.</p>${it.map((x,i)=>`<label class="t"><input type="checkbox" data-i="${i}"><span><b>${x[0]}</b><span>${x[1]}</span></span></label>`).join("")}<div id="f"></div><button class="go w" id="sp">소리로 듣기</button>`;
+ m.innerHTML=`<h1>동파 점검 부탁드려요</h1><p class="s">하나씩 하고 눌러 주세요. 다 하면 아래에 '다 했어요' 단추가 나와요.</p>${it.map((x,i)=>`<label class="t"><input type="checkbox" data-i="${i}"><span><b>${x[0]}</b><span>${x[1]}</span>${TGW(x[0])}</span></label>`).join("")}<div id="f"></div><button class="go w" id="sp">소리로 듣기</button>`;
  const up=()=>{if(on.size<it.length){$("#f").innerHTML="";return}if(once("d"+k)){ev("done",k);if(ST)ST.kinds.done=(ST.kinds.done||0)+1}const r=homes();const msg=`다 했어요! 우리 집 동파 점검 끝냈어요.${r?` 올겨울 강화 ${r.toLocaleString()}번째 점검 집이래요.`:""}`;
   $("#f").innerHTML=`<p class="cnt">${msg}</p><button class="go" id="ok">'다 했어요' 보내기</button>`;$("#ok").onclick=()=>share(msg+"\n"+location.href.split("#")[0])};
  m.querySelectorAll("input").forEach(x=>x.onchange=()=>{x.checked?on.add(+x.dataset.i):on.delete(+x.dataset.i);up()});$("#sp").onclick=()=>speak(it.map(t=>t[0]).join(". "))},

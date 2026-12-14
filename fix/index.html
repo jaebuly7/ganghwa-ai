@@ -82,6 +82,9 @@ body.bigt{font-size:22px}body.bigt h1{font-size:36px}body.bigt .grid button,body
 .ox button.ok{background:#d9f0dd;border-color:#1e6b35;color:#124a23}.ox button.no{background:#fbe1dd;border-color:var(--red);color:var(--red)}.ox button:disabled{cursor:default}
 .cnt{background:var(--pale);border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:700;color:var(--deep)}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.lv{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lv span{border-radius:20px;padding:4px 12px;font-size:16px;font-weight:700;background:#d9f0dd;color:#124a23}.lv .c{background:#fff1c9;color:#6b4a00}.lv .k{background:var(--pale);color:var(--deep)}.lv .x{background:#fbe1dd;color:#7a150f}
+.src{font-size:16px;color:var(--sub);margin-top:8px}.src a{color:inherit}
+.mic{display:block;width:100%;margin-top:10px;border:2px dashed var(--blue);border-radius:12px;min-height:58px;text-align:center;font-weight:700;color:var(--deep);background:#fff}.mic.on{background:var(--yellow);border-style:solid}
 @media print{header,.np,footer,#toast{display:none!important}}
 </style>
 </head>
@@ -177,6 +180,7 @@ const OX=[["언 수도관은 토치나 헤어드라이어로 빨리 녹이는 �
 ["바람 부는 날 지붕이 들썩이면 바로 올라가서 고정한다.",0,"떨어질 수 있어요. 그 아래로 다니지 않게 막고, 위험하면 119에 신고해요."],
 ["벽에 금이 가면 끝에 연필로 표시하고 날짜를 적어 둔다.",1,"금이 커지는지 알 수 있어요."],
 ["물이 새면 먼저 집 수도 밸브(보통 계량기 옆)를 잠근다.",1,"물부터 막아야 피해가 줄어요."]];
+const OXS={0:'<a href="https://www.incheon.go.kr/water/WA020101/2062665" target="_blank" rel="noopener">인천시 상수도사업본부 동파 안내</a>',4:"서울시 동파예보제 안내"};
 const OXT=n=>n===5?"우리 집 안전 반장":n>=3?"믿음직한 집지기":"배우는 집지기";
 function go(h){if(location.hash.slice(1)===h)draw();else location.hash=h}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
@@ -204,19 +208,21 @@ const pages={
 home(){const K=ST&&ST.kinds||{};m.innerHTML=`${bigBtn()}<h1>집이 고장 났는데<br>뭐라고 말할지 모르겠다면</h1><p class="s">아픈 곳을 눌러 주세요. 수리 기사가 바로 알아듣는 쪽지로 바꿔 드려요.</p>${HOUSE}
 <div class="grid">${Object.entries(A).map(([k,a])=>`<button data-go="a/${k}">${a.n}</button>`).join("")}</div>${ST&&(K.note||K.quiz)?`<p class="cnt">지금까지 쪽지 ${(K.note||0).toLocaleString()}장, 상식 OX ${(K.quiz||0).toLocaleString()}번이 쓰였어요.</p>`:""}
 <button class="danger" data-go="danger">가스 냄새·전기 불꽃은 여기부터</button>
-<h2>그냥 말로 적어도 돼요</h2><form class="find"><input id="q" aria-label="고장 내용" placeholder="예) 변기가 자꾸 졸졸거려" value="${esc(lastFind)}"><button class="go">통역</button></form><div id="r" aria-live="polite"></div>
+<h2>그냥 말로 적어도 돼요</h2><form class="find"><input id="q" aria-label="고장 내용" placeholder="예) 변기가 자꾸 졸졸거려" value="${esc(lastFind)}"><button class="go">통역</button></form><button class="mic" id="mic" type="button">🎤 말로 하기 (눌러서 말씀하세요)</button><div id="r" aria-live="polite"></div>
 <h2>강화 고장 사건집</h2><p class="s">강화에서 진짜 있었던 고장이에요. 원인을 맞혀 보세요.</p>${C.slice(0,2).map(c=>caseHTML(c)).join("")}<button class="opt" data-go="cases">사건 모두 보기</button>
 <h2>우리 집 상식 OX</h2><p class="s">“언 수도관, 토치로 녹여도 될까?” 다섯 문제를 풀고 가족에게 도전장을 보내 보세요.</p><button class="go y" data-go="ox">OX 풀기</button>
 <h2>현장말, 얼마나 알아들으세요?</h2><p class="s">“덴조 뜯고 방통 쳐야 돼요.” 무슨 말일까요?</p><div class="two" style="margin-top:12px"><button data-go="quiz">퀴즈 풀기</button><button data-go="dic">현장말 사전</button></div>`;
- $("form").onsubmit=e=>{e.preventDefault();lastFind=$("#q").value;const r=find(lastFind);$("#r").innerHTML=r.length?`<p class="s">혹시 이런 고장인가요?</p>`+r.map(([,a,i])=>`<button class="opt" data-go="n/${a}/${i}">${A[a].n}: ${A[a].s[i][0]}</button>`).join(""):`<p class="s">아직 못 알아들었어요. 위 그림에서 가까운 곳을 골라 주세요.</p>`}},
+ $("#mic").onclick=listen;$("form").onsubmit=e=>{e.preventDefault();lastFind=$("#q").value;const r=find(lastFind);$("#r").innerHTML=r.length?`<p class="s">혹시 이런 고장인가요?</p>`+r.map(([,a,i])=>`<button class="opt" data-go="n/${a}/${i}">${A[a].n}: ${A[a].s[i][0]}</button>`).join(""):`<p class="s">아직 못 알아들었어요. 위 그림에서 가까운 곳을 골라 주세요.</p>`}},
 a(k){const a=A[k];if(!a)return go("");m.innerHTML=`<h1>${a.n}</h1><p class="s">우리 집과 가장 비슷한 말을 골라 주세요.</p>${a.s.map((s,i)=>`<button class="opt" data-go="n/${k}/${i}">“${s[0]}”</button>`).join("")}<button class="opt" data-go="n/${k}/x" style="border-style:dashed">잘 모르겠어요. 사진으로 보여 줄래요</button>${C.filter(c=>c[0]===k).map(c=>`<h2>강화에서 있었던 일</h2>${caseHTML(c)}`).join("")}`},
 n(k,i){const a=A[k];if(!a)return go("");
  const s=i==="x"?["뭔가 이상한데 잘 모르겠어요",`${a.n} 쪽에 문제가 있는데 설명이 어렵습니다. 사진을 보고 판단 부탁드립니다.`,["문제가 있는 곳 가까이","조금 떨어져서 전체","이상한 모습이나 소리(짧은 영상)"],["무리해서 만지거나 열지 않습니다"],"",""]:a.s[i];if(!s)return go("a/"+k);
  const key=k+i;if(st.key!==key)st={key,when:"",now:"",home:st.home||"",town:st.town||"",memo:""};
  const chips=(f,l)=>`<div class="chips">${l.map(v=>`<button data-f="${f}" data-v="${v}" aria-pressed="${st[f]===v}">${v}</button>`).join("")}</div>`;
  m.innerHTML=`<h1>통역했어요</h1><div class="say"><small>손님 말</small><p>“${s[0]}”</p></div><div class="tr"><small>기사님 말</small><p>${s[1]}</p></div>
+ <div class="lv"><span>기다리는 동안 할 일: 혼자 해도 돼요</span>${s[4]?`<span class="${/119|감전|가스|불이/.test(s[4])?"x":"c"}">${/119|감전|가스|불이/.test(s[4])?"위험: 아래 주의 먼저":"조심: 아래 주의 먼저"}</span>`:""}<span class="k">고치는 일: 기사님께</span></div>
  ${s[4]?`<p class="warn">${s[4]}</p>`:""}
  <h2>기다리는 동안</h2><ul class="ck num">${s[3].map(x=>`<li>${x}</li>`).join("")}</ul>
+ <p class="src">근거: ${k==="freeze"?'<a href="https://www.incheon.go.kr/water/WA020101/2062665" target="_blank" rel="noopener">인천시 상수도사업본부 동파 안내</a>와 ':""}강화 집수리 현장 경험</p>
  <h2>같이 보낼 사진</h2><ul class="ck">${s[2].map(x=>`<li>${x}</li>`).join("")}</ul>
  <h2>조금만 더 알려 주세요</h2><p class="s">고르지 않아도 쪽지는 만들어져요.</p>
  <fieldset><legend>언제부터 그랬나요?</legend>${chips("when",WHEN)}</fieldset><fieldset><legend>지금은 어때요?</legend>${chips("now",NOW)}</fieldset><fieldset><legend>어떤 집인가요?</legend>${chips("home",HOME)}</fieldset>
@@ -241,13 +247,23 @@ ox(cs,cq){const sc=cs!==undefined&&/^[0-5]$/.test(cs)?+cs:null;let ids=(cq||"").
  const ask=()=>{const [t2,a,why]=OX[ids[q.i]];m.innerHTML=`<p class="s">${q.i+1} / 5</p><h1 style="font-size:30px">${t2}</h1><button class="bigb" id="sp" style="margin:6px 0 0">소리로 듣기</button><div class="ox"><button data-v="1" aria-label="맞다, 오">O</button><button data-v="0" aria-label="틀리다, 엑스">X</button></div><div id="nx" aria-live="polite"></div>`;
   $("#sp").onclick=()=>speak(t2);
   m.querySelectorAll(".ox button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===a;if(ok)q.ok++;q.r.push(ok);m.querySelectorAll(".ox button").forEach(x=>{x.disabled=true;if(+x.dataset.v===a)x.classList.add("ok")});if(!ok)b.classList.add("no");
-   $("#nx").innerHTML=`<p class="q">${ok?"맞았어요!":"아쉬워요."} 정답은 ${a?"O":"X"}</p><p>${why}</p><button class="go" id="n">${q.i<4?"다음 문제":"결과 보기"}</button>`;$("#n").onclick=()=>{q.i++;q.i<5?ask():end()};$("#n").focus()})};
+   $("#nx").innerHTML=`<p class="q">${ok?"맞았어요!":"아쉬워요."} 정답은 ${a?"O":"X"}</p><p>${why}</p><p class="src">근거: ${OXS[ids[q.i]]||"강화 집수리 현장 경험"}</p><button class="go" id="n">${q.i<4?"다음 문제":"결과 보기"}</button>`;$("#n").onclick=()=>{q.i++;q.i<5?ask():end()};$("#n").focus()})};
  const end=()=>{const n=q.ok,line=q.r.map(x=>x?"⭕":"❌").join(""),u=location.href.split("#")[0].replace(/index\.html$/,"");ev("quiz",n);
   const msg=`강화 집 상식 OX ${n}/5 ${line}\n나는 ‘${OXT(n)}’! 같은 문제로 도전해 보세요.\n${u}ox/${n}.html?q=${ids.join(".")}`;
   m.innerHTML=`<p class="s">5문제 중</p><p class="big">${n}개 ${line}</p><h1>${OXT(n)}</h1>${sc!==null?`<p class="q">친구 ${sc}점 vs 나 ${n}점 ${n>sc?"— 이겼어요!":n===sc?"— 비겼어요!":"— 다음엔 이길 거예요!"}</p>`:""}
   <p class="s">재미로 보는 점수예요. 실제 수리는 기사님께 맡겨 주세요.</p><button class="go" id="sh">가족·친구에게 도전장 보내기</button><div class="two" style="margin-top:10px"><button id="ag">새 문제로 다시</button><button data-go="">고장 통역하기</button></div>`;
   $("#sh").onclick=()=>share(msg);$("#ag").onclick=()=>go("ox")};
  start()},
+room(r){if(!/^\d{4}$/.test(r||""))return go("ox");const ids=[0,3,4,7,9],q={i:0,ok:0,r:[]},sendR=(kind,item)=>{try{fetch(SB+"ev",{method:"POST",keepalive:true,headers:{...SH,Prefer:"return=minimal"},body:JSON.stringify({app:"fix",kind,item:String(item),town:r})}).catch(()=>{})}catch(e){}};
+ const VT=["맑은 곰탕","얼큰 해장국","옛날 육개장"],done=JSON.parse(sessionStorage.getItem("room"+r)||"null");
+ const vote=()=>{m.innerHTML=`<p class="s">마지막 한 문제</p><h1>강화 겨울 국물 3파전!</h1><p class="s">추운 날 현장 끝나고 한 그릇, 무엇이 당기세요?</p>${VT.map((v,i)=>`<button class="opt" data-v="${i}">${v}</button>`).join("")}`;
+  m.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sendR("lv",b.dataset.v);sessionStorage.setItem("room"+r,JSON.stringify({n:q.ok,line:q.r.map(x=>x?"⭕":"❌").join(""),v:VT[b.dataset.v]}));fin()})};
+ const fin=()=>{const d=JSON.parse(sessionStorage.getItem("room"+r));m.innerHTML=`<p class="s">고맙습니다!</p><p class="big">${d.n}점 ${d.line}</p><h1>${OXT(d.n)}</h1><p class="q">국물은 ‘${d.v}’에 한 표!</p><h2>이제 앞 화면을 보세요 👀</h2><p class="s">모두의 점수와 투표가 화면에 바로 올라가요.</p><button class="go y" data-go="">고장 통역기 써 보기</button>`};
+ if(done)return fin();
+ const ask=()=>{const [t2,a,why]=OX[ids[q.i]];m.innerHTML=`<p class="s">함께 풀기 ${q.i+1} / 5</p><h1 style="font-size:30px">${t2}</h1><div class="ox"><button data-v="1" aria-label="맞다, 오">O</button><button data-v="0" aria-label="틀리다, 엑스">X</button></div><div id="nx" aria-live="polite"></div>`;
+  m.querySelectorAll(".ox button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===a;if(ok)q.ok++;q.r.push(ok);m.querySelectorAll(".ox button").forEach(x=>{x.disabled=true;if(+x.dataset.v===a)x.classList.add("ok")});if(!ok)b.classList.add("no");
+   $("#nx").innerHTML=`<p class="q">${ok?"맞았어요!":"아쉬워요."} 정답은 ${a?"O":"X"}</p><p>${why}</p><button class="go" id="n">${q.i<4?"다음 문제":"점수 보내기"}</button>`;$("#n").onclick=()=>{q.i++;if(q.i<5)ask();else{sendR("lq",q.ok);vote()}};$("#n").focus()})};
+ m.innerHTML=`<h1>다 같이 풀어요!</h1><p class="s">강화 집 상식 OX 다섯 문제와 국물 투표 하나. 이름은 받지 않아요. 점수는 앞 화면에 숫자로만 올라가요.</p><button class="go y" id="st">시작하기</button>`;$("#st").onclick=ask},
 danger(){m.innerHTML=`<h1>먼저 몸부터 피하세요</h1><h2>가스 냄새가 나요</h2><ul class="ck num"><li>전등, 환풍기, 콘센트를 만지지 않습니다. 켜지도 끄지도 않습니다.</li><li>불을 쓰지 않습니다.</li><li>손이 닿으면 가스 밸브를 잠그고 창문과 문을 엽니다.</li><li>밖으로 나가서 전화합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a><a class="go" style="text-decoration:none" href="tel:15444500">한국가스안전공사 1544-4500</a>
 <h2>전기 불꽃이나 타는 냄새가 나요</h2><ul class="ck num"><li>젖은 손으로 아무것도 만지지 않습니다.</li><li>마른 손으로 안전하게 닿을 때만 차단기를 내립니다.</li><li>불이나 연기가 보이면 밖으로 나가 119에 신고합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a>`},
 cases(){m.innerHTML=`<h1>강화 고장 사건집</h1><p class="s">강화에서 집수리하며 직접 만난 고장이에요. 눌러서 원인을 확인해 보세요.</p>${C.map(c=>caseHTML(c)).join("")}<button class="go" data-go="">우리 집 고장 통역하기</button>`},
@@ -261,6 +277,10 @@ quiz(){const sh=l=>{l=[...l];for(let i=l.length-1;i;i--){const j=Math.random()*(
  const end=()=>{const t=quiz.ok===5?"현장 반장님":quiz.ok>=3?"눈치 빠른 손님":"이제 막 온 손님";const msg=`현장말 퀴즈 5개 중 ${quiz.ok}개 맞혔어요. 나는 ‘${t}’! “덴조”가 무슨 뜻인지 아세요?`+(location.protocol.startsWith("http")?"\n"+location.href.split("#")[0]+"#quiz":"");
   m.innerHTML=`<p class="s">5개 중</p><p class="big">${quiz.ok}개</p><h1>당신은 ${t}</h1><p class="s">틀린 말은 사전에서 다시 볼 수 있어요.</p><button class="go" id="sh">친구에게 문제 내기</button><div class="two" style="margin-top:10px"><button id="ag">다시 풀기</button><button data-go="dic">사전 보기</button></div>`;$("#sh").onclick=()=>share(msg);$("#ag").onclick=()=>pages.quiz()};ask()}
 };
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$("#mic");if(!SR){if(KK)return openOut();return toast("이 창에서는 말로 하기가 안 돼요. 크롬이나 삼성 인터넷으로 열어 주세요.")}
+ if(listen.r){listen.r.abort();return}const r=new SR();listen.r=r;r.lang="ko-KR";r.interimResults=false;r.maxAlternatives=1;b.classList.add("on");b.textContent="듣고 있어요… 고장 난 곳을 말씀하세요";
+ r.onresult=e=>{const s=e.results[0][0].transcript;$("#q").value=s;ev("voice");$("form").requestSubmit()};r.onerror=e=>{toast(e.error==="not-allowed"?"마이크를 허용해 주셔야 들을 수 있어요.":"잘 못 들었어요. 다시 눌러 주세요.")};
+ r.onend=()=>{listen.r=null;const x=document.getElementById("mic");if(x){x.classList.remove("on");x.textContent="🎤 말로 하기 (눌러서 말씀하세요)"}};try{r.start()}catch(e){r.onend()}}
 async function photoNote(text,fs){const W=1080,P=50,c=document.createElement("canvas"),x=c.getContext("2d"),G='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
  const imgs=await Promise.all(fs.map(f=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=URL.createObjectURL(f)}))).then(l=>l.filter(Boolean));
  x.font="34px "+G;const lines=[];for(const raw of text.split("\n")){let s="";for(const ch of raw){if(x.measureText(s+ch).width>W-P*2){lines.push(s);s=""}s+=ch}lines.push(s)}
