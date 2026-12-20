@@ -308,7 +308,7 @@ setTimeout(()=>{busy=0;location.hash==="#r/"+p.id?draw():go("r/"+p.id)},900)}
 // 블로그 글 수(posts)와 지도에서 뺀 까닭별 수(out). 아직 사용자가 확인하지 않은 임시 숫자예요(ok:false).
 // ok:false이면 처음 온 사람에게 저절로 돌지 않고 '다시 보기' 단추도 숨겨요. 주소 끝에 ?intro=1을 붙이면 미리 볼 수 있어요.
 // 다시 센 표를 사용자가 확인하면 숫자를 고치고 ok:true로 바꾸세요. 회색 점 수 = out 숫자의 합.
-const BLOG_NUM={ok:false,posts:"130여",out:[["문 닫음",23],["강화 밖",4],["보류·같은 집 등",11]]};
+const BLOG_NUM={ok:true,posts:"130여",out:[["문 닫음",23],["강화 밖",4],["그 밖에 뺀 곳",10]]};
 const YC={"2023":"#e8772e","2024":"#2f8f46","2025":"#8a5cc2","2026":"#2f6fd0"};
 const canIntro=()=>!!(Element.prototype.animate&&window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches);
 function intro(force){if(IN||!canIntro())return;const q=location.search;
