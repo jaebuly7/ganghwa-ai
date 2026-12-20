@@ -8,7 +8,9 @@
 <meta property="og:title" content="현장 밥집 지도">
 <meta property="og:description" content="집 고치러 다니며 먹은 강화 밥집을 도시락에 담았어요">
 <meta property="og:url" content="https://jaebuly7.github.io/ganghwa-ai/bap/">
-<meta property="og:image" content="https://jaebuly7.github.io/ganghwa-ai/bap/og.jpg">
+<meta property="og:image" content="https://jaebuly7.github.io/ganghwa-ai/bap/og2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="description" content="강화에서 집 고치는 사람이 일하다 먹은 밥집을 도시락 지도에 담았습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
@@ -60,6 +62,16 @@ input,select,textarea{width:100%;background:var(--rice);border:2px solid var(--i
 .big-on body,body.bigt{font-size:22px}body.bigt .row b{font-size:24px}body.bigt .row small,body.bigt .card dt{font-size:19px}body.bigt .chips button,body.bigt .go{min-height:66px}
 footer{font-size:16px;padding-bottom:36px}footer a{color:inherit}
 @media(max-width:350px){.cell span{font-size:16px}h1{font-size:32px}}
+/* 첫 장면: 블로그 글이 도시락에 담겨요 */
+#ibk{position:fixed;left:0;top:0;right:0;bottom:0;background:var(--dan);z-index:50}
+#ily{position:fixed;left:0;top:0;right:0;bottom:0;z-index:52;pointer-events:none;overflow:hidden}
+.ist{position:absolute;background:var(--rice);border-radius:14px;padding:9px 10px;text-align:center;font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-size:20px;line-height:1.3;box-shadow:4px 4px 0 #f1c63a,8px 8px 0 #dcae22}
+.ist span{display:block}.ist span+span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0}
+.isp{position:absolute;background:#dfe4e6;border:2px dashed #76858b;border-radius:12px;padding:5px 10px 20px;font-size:16px;font-weight:700;line-height:22px;color:#3d4a4f;text-align:center;overflow:hidden}.isp span{white-space:nowrap}
+.idt{position:absolute;width:10px;height:10px;border-radius:50%;opacity:0;box-shadow:0 0 0 1.5px rgba(255,253,246,.9)}
+.ifn{position:absolute;text-align:center;font-size:18px;font-weight:700;line-height:1.4;opacity:0}
+#isk{position:fixed;right:12px;z-index:53;background:var(--ink);color:#fff;border-radius:10px;padding:6px 16px;min-height:44px;font-size:17px;font-weight:700;text-align:center}
+@media(max-width:380px){.ist{font-size:18px}.ifn{font-size:16px}}
 @media(prefers-reduced-motion:no-preference){.spin{animation:sp .12s linear infinite alternate}@keyframes sp{to{transform:translateY(5px)}}}
 </style>
 </head>
@@ -203,7 +215,9 @@ if(Object.values(v).some(c=>c>=3))hid.unshift("단골 도장");return {n,k,towns
 const POS={"양도면":"grid-column:2;grid-row:4","불은면":"grid-column:3;grid-row:4","화도면":"grid-column:2;grid-row:5","길상면":"grid-column:3;grid-row:5"};
 const tips=t=>ST?ST.tips.filter(x=>!t||x.t===t):[];
 const tipRow=x=>{const f=["교동면","서도면"].includes(x.t)&&tips(x.t).slice(-1)[0]===x;return `<div class="card"><b class="b" style="font-size:22px">${h(x.n)}</b>${x.m?`<p>${h(x.m)}</p>`:""}${x.s?`<p>${h(x.s)}</p>`:""}<small>${h(x.t)} · 이웃 추천 · ${fmt(x.d)}${f?" · 빈칸을 채운 첫 이웃":""}</small></div>`};
-const redraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
+let IN=null;// 첫 장면이 도는 동안: 통계가 와도 다시 그리기를 미뤘다가 끝난 뒤 한 번만
+let END=null;// 끝 장면(도시락이 제자리로 가고 바탕이 사라지는 0.4초)
+const redraw=()=>{if(IN||END){(IN||END).pend=1;return}const y=scrollY;draw();scrollTo(0,y)};
 let tt;function toast(s){const t=$("#toast");t.textContent=s;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2600)}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("복사했어요. 카톡에 붙여 넣으세요.")}catch(e){toast("글을 길게 눌러 복사해 주세요.")}}
 async function share(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}}copy(t)}
@@ -216,13 +230,13 @@ const mineRow=(x,i)=>`<div class="card"><b class="b" style="font-size:22px">${h(
 function del(i){const a=get("mine");a.splice(i,1);set("mine",a);draw()}
 const P={
 home(){const went=get("went"),mine=get("mine"),full=BOX.filter(t=>D.some(p=>p.t===t&&went.includes(p.id))||mine.some(x=>x.t===t&&!x.f)).length;
-const bg=document.body.classList.contains("bigt");return `<button id="bigb" class="del" style="margin:0 0 4px auto" aria-pressed="${bg}" onclick="bigT()">${bg?"글자 보통으로":"글자 크게 보기"}</button><h1>오늘은 어디서<br>밥 드실래요?</h1><p class="s">집 고치러 다니며 먹은 밥집을 도시락에 담았습니다.</p>${nb()}
+const bg=document.body.classList.contains("bigt");return `<button id="bigb" class="del" style="margin:0 0 4px auto" aria-pressed="${bg}" onclick="bigT()">${bg?"글자 보통으로":"글자 크게 보기"}</button><h1>오늘은 어디서<br>밥 드실래요?</h1><p class="s">집 고치러 다니며 먹은 밥 ${D.length}곳 · 나누기는 AI가, 맞는지 확인은 제가</p>${nb()}
 <div class="tab" role="group" aria-label="보고 싶은 곳">${[["","모두"],["식당","식당"],["카페","카페"]].map(([v,l])=>`<button aria-pressed="${V===v}" onclick="view('${v}')">${l} ${D.filter(p=>!v||(v==="카페")===p.c).length}곳</button>`).join("")}</div>
 <div class="box">${BOX.map(t=>{const a=D.filter(p=>p.t===t&&inV(p)),n=a.length,e=V?0:mine.filter(x=>x.t===t).length+tips(t).length,im=a.some(p=>p.id===COVER[t])?COVER[t]:a[0]&&a[0].id;
 const pos=POS[t]||"";
 return n||e?`<button class="cell" style="${pos}" onclick="go('t/${t}')" aria-label="${t} ${V||"밥집"} ${n+e}곳">${im?`<img src="img/${im}.jpg" alt="">`:""}<span>${t}</span><i>${n+e}곳</i></button>`:`<button class="cell no" onclick="go('add/${t}')" aria-label="${t}은 비어 있어요. 아는 ${V||"밥집"} 알려 주기"><em>아는 ${V||"집"}<br>있나요?</em><span>${t}</span></button>`}).join("")}
 <button class="any" onclick="pick()">${face}<b>아무거나<br>골라 줘!</b></button></div>
-<p class="s">강화 지도를 도시락 모양으로 쉽게 그렸어요. 위쪽이 북쪽입니다.</p>${(()=>{const b=badge();return `<button class="go" onclick="go('dojang')">${b.title?`내 도장판 보기 · 칭호 '${b.title}'`:"내 도장판 보기 · 가 본 집에 도장 찍기"}${full?` · ${full}칸`:""}</button>`})()}
+<p class="s">강화 지도를 도시락 모양으로 쉽게 그렸어요. 위쪽이 북쪽입니다.</p>${canIntro()&&BLOG_NUM.ok?`<button class="del" style="margin:0" onclick="intro(1)">어떻게 담았나 다시 보기</button>`:""}${(()=>{const b=badge();return `<button class="go" onclick="go('dojang')">${b.title?`내 도장판 보기 · 칭호 '${b.title}'`:"내 도장판 보기 · 가 본 집에 도장 찍기"}${full?` · ${full}칸`:""}</button>`})()}
 <h2>일하는 사람 눈으로 찾기</h2><p class="s">이웃이 눌러 준 꼬리표로 찾아요.</p><div class="chips">${TG.map((l,i)=>`<button onclick="go('g/${i}')">${l}</button>`).join("")}</div>
 <h2>무엇이 당기세요?</h2><div class="chips">${Object.keys(K).map(k=>`<button onclick="go('k/${k}')">${K[k]}</button>`).join("")}</div>
 <h2>우리 동네 밥집도 알려 주세요</h2><p>추천을 쓰면 링크가 만들어집니다. 받은 사람이 열면 그 사람 도시락에도 담겨요.</p><button class="go r" onclick="go('add')">아는 밥집 추천하기</button>
@@ -290,11 +304,75 @@ let busy;function pick(w){if(busy)return;P.last=w;let a=D.filter(p=>w?p.t===w||p
 const p=a[Math.random()*a.length|0];if(matchMedia("(prefers-reduced-motion:reduce)").matches){go("r/"+p.id);return}
 busy=1;m.innerHTML=`<div style="text-align:center;padding-top:90px"><div class="spin" style="width:190px;margin:0 auto">${face}</div><h1 style="margin-top:22px">도시락 여는 중…</h1></div>`;scrollTo(0,0);new Image().src=`img/${p.id}.jpg`;
 setTimeout(()=>{busy=0;location.hash==="#r/"+p.id?draw():go("r/"+p.id)},900)}
-function draw(){window.speechSynthesis&&speechSynthesis.cancel();let x=location.hash.slice(1),i=x.indexOf("/"),k=i<0?x:x.slice(0,i),v=i<0?"":x.slice(i+1);if(k!=="got"){try{v=decodeURIComponent(v)}catch(e){v=""}}
+// 첫 장면: 블로그 글이 색 점이 되어 도시락 칸에 담겨요 (처음 온 사람에게 한 번, 5초, 손대면 바로 끝)
+// 블로그 글 수(posts)와 지도에서 뺀 까닭별 수(out). 아직 사용자가 확인하지 않은 임시 숫자예요(ok:false).
+// ok:false이면 처음 온 사람에게 저절로 돌지 않고 '다시 보기' 단추도 숨겨요. 주소 끝에 ?intro=1을 붙이면 미리 볼 수 있어요.
+// 다시 센 표를 사용자가 확인하면 숫자를 고치고 ok:true로 바꾸세요. 회색 점 수 = out 숫자의 합.
+const BLOG_NUM={ok:false,posts:"130여",out:[["문 닫음",23],["강화 밖",4],["보류·같은 집 등",11]]};
+const YC={"2023":"#e8772e","2024":"#2f8f46","2025":"#8a5cc2","2026":"#2f6fd0"};
+const canIntro=()=>!!(Element.prototype.animate&&window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches);
+function intro(force){if(IN||!canIntro())return;const q=location.search;
+if(!force){if(location.hash.length>1||/[?&]demo=1/.test(q))return;const pv=/[?&]intro=1/.test(q);if(!BLOG_NUM.ok&&!pv)return;let seen=null;try{seen=localStorage.getItem("gh-bap-intro")}catch(e){}if(seen&&!pv)return}
+if(V){const y=scrollY;V="";draw();scrollTo(0,y)}// 카페·식당만 보고 있었으면 '모두'로 바꾼 뒤 돌려요(점이 모든 가게라서)
+const box=m.querySelector(".box");if(!box)return;
+const W=document.documentElement.clientWidth||innerWidth,H=innerHeight,r0=box.getBoundingClientRect(),bw=r0.width,bh=r0.height,N=D.length,nC=D.filter(p=>p.c).length,OUT=BLOG_NUM.out,G=OUT.reduce((a,r)=>a+r[1],0);
+const st={a:[],tm:[],rs:[],bd:[],els:[],pend:0,box:box};
+const mk=(tag,cls,html,par)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;(par||document.body).appendChild(e);return e};
+const ly=mk("div");ly.id="ily";ly.setAttribute("aria-hidden","true");
+const cw=Math.min(W-24,548),x0=(W-cw)/2,y0=Math.min.apply(null,D.map(p=>+p.d.slice(0,4)));
+const stk=mk("div","ist",`<span>블로그 글 ${BLOG_NUM.posts} 편 · ${y0}년부터</span><span>${N}곳 (식당 ${N-nC} · 카페 ${nC})</span>`,ly);
+stk.style.cssText=`left:${x0}px;top:10px;width:${cw-8}px`;const sh=stk.offsetHeight;
+const sp=mk("div","isp",OUT.map(r=>`<span>${r[0]} <b>${r[1]}</b></span>`).join(" · "),ly),spT=10+sh+18;sp.style.cssText=`left:${x0}px;top:${spT}px;width:${cw}px`;
+const spH=sp.offsetHeight,OB=Array.prototype.slice.call(sp.querySelectorAll("b")),oc=OUT.map(()=>0);OB.forEach(b=>{b.style.cssText=`display:inline-block;min-width:${b.offsetWidth}px`;b.textContent="0"});
+const fn=mk("div","ifn",`집 고치러 다니며 먹은 밥 ${N}곳 · 나누기는 AI가, 맞는지 확인은 제가`,ly);fn.style.cssText=`left:${x0}px;width:${cw}px`;
+const bT=spT+spH+12,fh=Math.max(fn.offsetHeight,46),s=Math.min(1,(H-bT-22-fh)/bh,(W-16)/bw);
+if(!(s>=.45)){ly.parentNode.removeChild(ly);return}// 화면이 너무 낮으면(가로 휴대폰 등) 장면 없이 그대로
+IN=st;const bk=mk("div");bk.id="ibk";document.body.insertBefore(bk,ly);
+const sk=mk("button",null,"건너뛰기");sk.id="isk";sk.type="button";sk.onclick=()=>introStop(false);st.els=[bk,ly,sk];
+const L=(W-bw*s)/2,bB=bT+bh*s;fn.style.top=(bB+10)+"px";sk.style.top=(bB+8)+"px";
+const ph=document.createElement("div");ph.style.cssText=`height:${bh}px;margin-top:20px`;box.parentNode.insertBefore(ph,box);st.ph=ph;st.s=s;
+box.style.cssText=`position:fixed;left:${L}px;top:${bT}px;width:${bw}px;margin:0;z-index:51;transform-origin:0 0;transform:scale(${s})`;
+const cells={},cnt={};box.querySelectorAll(".cell").forEach(c=>{const t=c.querySelector("span").textContent,i=c.querySelector("i"),im=c.querySelector("img");cells[t]=c;cnt[t]=0;
+if(i){const o=i.textContent;i.textContent="0곳";st.bd.push([i,o]);st.rs.push(()=>{i.textContent=o})}if(im){im.style.opacity="0";st.rs.push(()=>{im.style.opacity=""})}});
+const R={};for(const t in cells)R[t]=cells[t].getBoundingClientRect();const SR=sp.getBoundingClientRect();
+const cs=D.slice().sort((a,b)=>{const x=a.d.split("."),y=b.d.split(".");return (x[0]-y[0])||(x[1]-y[1])}),T=N+G,step=1960/Math.max(1,T-1),rnd=Math.random;
+let ci=0,gi=0;
+const fly=(col,tx,ty,dl,done)=>{const ox=W/2+(rnd()-.5)*cw*.5,oy=10+sh-14,d=mk("b","idt",null,ly);d.style.cssText=`left:${ox-5}px;top:${oy-5}px;background:${col}`;
+const dx=tx-ox,dy=ty-oy,jx=(rnd()-.5)*70,a=d.animate([{transform:"translate(0,0) scale(.4)",opacity:0},{transform:`translate(${dx*.5+jx}px,${dy*.45}px) scale(1.15)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:1}],{duration:440,delay:dl,easing:"ease-in-out",fill:"both"});
+a.onfinish=()=>{if(!st.dead)done()};st.a.push(a)};
+for(let i=0;i<T;i++){const dl=600+i*step;
+if(Math.floor((i+1)*G/T)>Math.floor(i*G/T)){let k=0,c=OUT[0][1];while(gi>=c&&k<OUT.length-1){k++;c+=OUT[k][1]}gi++;const ok=k;
+fly("#8a969b",SR.left+12+rnd()*(SR.width-34),SR.bottom-14+rnd()*3,dl,()=>{if(st.fin)return;oc[ok]++;OB[ok].textContent=oc[ok]})}
+else{const p=cs[ci++],r=R[p.t];if(!r)continue;const t=p.t,bi=cells[t].querySelector("i");
+fly(YC[p.d.slice(0,4)]||"#2f6fd0",r.left+6+rnd()*Math.max(1,r.width-22),r.top+36*s+rnd()*Math.max(1,r.height-66*s-10),dl,()=>{if(st.fin)return;cnt[t]++;if(bi)bi.textContent=cnt[t]+"곳"})}}
+// 3초: 점이 다 닿으면 배지를 지금 값(가게 수 + 내가 넣은 집·이웃 제보)으로 맞춰요. 느린 폰에서 늦게 닿은 점도 여기서 맞춰져요.
+st.tm.push(setTimeout(()=>{st.fin=1;st.bd.forEach(x=>{x[0].textContent=x[1]});OB.forEach((b,k)=>{b.textContent=OUT[k][1]})},3050));
+const an=(el,k,o)=>{const a=el.animate(k,o);st.a.push(a);return a};
+an(stk.firstChild,[{opacity:1},{opacity:0}],{duration:300,delay:3000,fill:"both"});an(stk.lastChild,[{opacity:0},{opacity:1}],{duration:300,delay:3000,fill:"both"});
+box.querySelectorAll(".cell.no").forEach(c=>an(c,[{transform:"translateX(0)"},{transform:"translateX(-3px)"},{transform:"translateX(3px)"},{transform:"translateX(-3px)"},{transform:"translateX(3px)"},{transform:"translateX(0)"}],{duration:600,delay:3150}));
+an(sk,[{opacity:1},{opacity:0}],{duration:200,delay:3850,fill:"both"});an(fn,[{opacity:0},{opacity:1}],{duration:400,delay:4000,fill:"both"});
+st.tm.push(setTimeout(()=>introStop(true),5000));
+const ys=scrollY,ws=W,stopU=e=>{if(e.isTrusted===false)return;if(e.type!=="wheel")eatClick=Date.now()+800;introStop(false)},onS=()=>{if(Math.abs(scrollY-ys)>2)introStop(false)},onR=()=>{if((document.documentElement.clientWidth||innerWidth)!==ws)introStop(false)},EV=["pointerdown","touchstart","mousedown","wheel","keydown"];
+EV.forEach(n=>addEventListener(n,stopU,{capture:true,passive:true}));addEventListener("scroll",onS,{passive:true});addEventListener("resize",onR);
+st.off=()=>{EV.forEach(n=>removeEventListener(n,stopU,{capture:true}));removeEventListener("scroll",onS);removeEventListener("resize",onR)}}
+// 장면을 멈추려고 누른 손가락이 바뀐 화면의 다른 단추를 누르지 않게, 바로 뒤 한 번의 click은 버려요
+let eatClick=0;addEventListener("click",e=>{if(eatClick&&Date.now()<eatClick){eatClick=0;e.preventDefault();e.stopPropagation()}},true);
+function introStop(nat){const st=IN;if(!st)return;IN=null;st.dead=1;st.tm.forEach(clearTimeout);st.off();
+const box=st.box,fr=box.getBoundingClientRect(),rm=()=>st.els.forEach(e=>{if(e.parentNode)e.parentNode.removeChild(e)});
+if(!nat)st.a.forEach(a=>{try{a.cancel()}catch(e){}});
+box.style.cssText="";if(st.ph.parentNode)st.ph.parentNode.removeChild(st.ph);st.rs.forEach(f=>f());
+try{localStorage.setItem("gh-bap-intro",today())}catch(e){}
+if(nat&&box.parentNode){// 끝: 도시락이 제자리로 내려가고, 바탕은 사라져요. 다 사라진 뒤에 미뤄 둔 다시 그리기를 해요.
+END=st;const fin=re=>{if(st.done)return;st.done=1;box.style.cssText="";rm();if(END===st)END=null;if(re&&st.pend)redraw()};st.end=()=>fin(0);
+const to=box.getBoundingClientRect();box.style.cssText="position:relative;z-index:51;transform-origin:0 0";
+const a=box.animate([{transform:`translate(${fr.left-to.left}px,${fr.top-to.top}px) scale(${st.s})`},{transform:"none"}],{duration:450,easing:"ease-in-out"});
+const f=st.els[0].animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"});st.els[1].animate([{opacity:1},{opacity:0}],{duration:250,fill:"forwards"});
+a.onfinish=()=>{if(!st.done)box.style.cssText=""};f.onfinish=()=>fin(1);setTimeout(()=>fin(1),900)}else{rm();if(st.pend)redraw()}}
+function draw(){if(IN)introStop(false);if(END)END.end();window.speechSynthesis&&speechSynthesis.cancel();let x=location.hash.slice(1),i=x.indexOf("/"),k=i<0?x:x.slice(0,i),v=i<0?"":x.slice(i+1);if(k!=="got"){try{v=decodeURIComponent(v)}catch(e){v=""}}
 const ok=k==="t"?BOX.includes(v):k==="k"?!!K[v]:k==="r"?D.some(p=>p.id===v):k==="g"?!!TG[v]:["add","got","done","dojang"].includes(k);
 $("#back").hidden=!ok;m.innerHTML=ok?P[k](v):P.home();scrollTo(0,0)}
 $("#back").onclick=()=>history.length>1?history.back():go("");
-addEventListener("hashchange",()=>{busy=0;draw();m.focus({preventScroll:true})});try{if(localStorage.getItem("gh-big"))bigT(true)}catch(e){}draw();
+addEventListener("hashchange",()=>{busy=0;draw();m.focus({preventScroll:true})});try{if(localStorage.getItem("gh-big"))bigT(true)}catch(e){}draw();intro();
 if(once("view"))ev("view");
 fetch(SB+"rpc/stats",{method:"POST",headers:SH,body:'{"a":"bap"}'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ST=j;if(["","t","r","dojang","g"].includes(location.hash.slice(1).split("/")[0]))redraw()}).catch(()=>{});
 </script>

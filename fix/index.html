@@ -8,7 +8,9 @@
 <meta property="og:title" content="고장 통역기">
 <meta property="og:description" content="고장 난 곳을 누르면 기사님께 보낼 쪽지가 나와요">
 <meta property="og:url" content="https://jaebuly7.github.io/ganghwa-ai/fix/">
-<meta property="og:image" content="https://jaebuly7.github.io/ganghwa-ai/fix/og.jpg">
+<meta property="og:image" content="https://jaebuly7.github.io/ganghwa-ai/fix/og2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="description" content="집 고장을 수리 기사가 바로 알아듣는 쪽지로 바꿔 드립니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
@@ -85,13 +87,39 @@ body.bigt{font-size:22px}body.bigt h1{font-size:36px}body.bigt .grid button,body
 .lv{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lv span{border-radius:20px;padding:4px 12px;font-size:16px;font-weight:700;background:#d9f0dd;color:#124a23}.lv .c{background:#fff1c9;color:#6b4a00}.lv .k{background:var(--pale);color:var(--deep)}.lv .x{background:#fbe1dd;color:#7a150f}
 .src{font-size:16px;color:var(--sub);margin-top:8px}.src a{color:inherit}
 .mic{display:block;width:100%;margin-top:10px;border:2px dashed var(--blue);border-radius:12px;min-height:58px;text-align:center;font-weight:700;color:var(--deep);background:#fff}.mic.on{background:var(--yellow);border-style:solid}
+/* 첫 화면 예시 장면(말이 바뀌는 첫 화면) */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mi{position:relative;padding-top:10px}
+.mi .ex{position:absolute;top:0;right:0;font-size:14px;line-height:22px;padding:0 9px;border-radius:11px;background:#eef1f3;color:var(--sub);font-weight:700}
+.mi .st{display:grid}
+.mi .st>div{grid-area:1/1;align-self:start;transform-origin:50% 0}
+.mi .say{opacity:0;transform:scaleY(0)}
+.mi .kw{position:relative}
+.mi .ul{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:#e07b12;transform-origin:0 50%}
+.mi .ln{margin-top:10px;font-weight:700;color:var(--deep)}
+.mi .tr{margin-left:0}.mi .tr small{font-size:15px}.mi .pr{white-space:nowrap}
+@media (min-width:700px){.house{max-height:210px}}
+.mi .w{display:inline-block;border:2px solid var(--blue);border-radius:8px;padding:0 8px;background:#fff;line-height:1.45}
+.mi .cd{display:inline-grid;vertical-align:bottom}
+.mi .cd .w{grid-area:1/1;text-align:center}
+.mi .cd .f{opacity:0}
+.mi .hint{margin-top:4px;color:var(--blue);font-weight:700}
+.house .mig{pointer-events:none}
+/* 낱말로 못 알아들었을 때 AI가 카드만 골라 줌 */
+.dots i{font-style:normal;animation:dt 1.2s infinite both}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dt{0%,80%,100%{opacity:.15}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none}}
+.aiq{font-weight:700;margin-top:4px;line-height:1.8}
+.u1,.u2,.u3{border-bottom:4px solid;padding-bottom:1px}.u1{border-color:#175a9c}.u2{border-color:#e07b12}.u3{border-color:#1e6b35}
+.lg{font-size:16px;color:var(--sub);margin-top:2px}.lg span{margin-right:10px;font-weight:700;color:var(--ink)}
+.aino{font-size:16px;color:var(--sub);margin-top:8px}
 @media print{header,.np,footer,#toast{display:none!important}}
 </style>
 </head>
 <body>
 <header><div><button id="back" aria-label="뒤로 가기" hidden>← 뒤로</button><span class="hd">고장 통역기</span><button onclick="go('')">처음</button></div></header>
 <main id="m" tabindex="-1"></main>
-<footer>이 쪽지는 고장을 전달하기 위한 것이고 원인 진단이 아닙니다. 적은 내용과 사진은 이 휴대폰 밖으로 저장되거나 전송되지 않습니다. 몇 번 쓰였는지 숫자만 셉니다.</footer>
+<footer>이 쪽지는 고장을 전달하기 위한 것이고 원인 진단이 아닙니다. 낱말로 못 알아들은 글만 고르는 데 쓰도록 AI에게 보내고(숫자는 지움), 이 앱은 그 글을 저장하지 않습니다. 사진은 휴대폰 밖으로 나가지 않습니다. 몇 번 쓰였는지 숫자만 셉니다.</footer>
 <div id="toast" role="status"></div>
 <script>
 const KK=/KAKAOTALK/i.test(navigator.userAgent),openOut=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
@@ -190,13 +218,92 @@ function speak(t){if(!window.speechSynthesis){if(KK)return openOut();return toas
 function find(q){q=q.replace(/\s+/g,"");if(q.length<2)return[];const r=[];
  for(const a in A)A[a].s.forEach((s,i)=>{let n=0;for(const k of new Set(s[5].split(" ")))if(q.includes(k))n+=/부엌|주방|싱크대|마당|보일러|천장|변기/.test(k)?4:k.length>1?2:1;if(n>1)r.push([n,a,i])});
  return r.sort((x,y)=>y[0]-x[0]).slice(0,3)}
+// 위험한 말 거름망: 낱말 찾기보다 먼저 봄. 걸리면 위험 안내로 감('가스보일러'는 통과)
+const DANGER=/가스(?!\s*보일러)|LPG|엘피지|타는\s*(냄새|내)|탄\s*(냄새|내)|연기|불꽃|스파크|지지직|합선|누전|감전|찌릿|전선|두꺼비집|차단기|콘센트|불이\s*(났|붙)|불났|일산화|경보기|두통|머리가?\s*(아[프파픈]|어지)|어지[러럽]|까스|매캐|그을|플러그|전깃줄|정전(?!기)|전기\s*(가|이)?\s*(자꾸\s*)?(나가|나갔|끊|안\s*들어)|(타는|탄)\s*(듯|것\s*같)/i,
+ isD=s=>DANGER.test(s)||DANGER.test(String(s).replace(/\s+/g,""));// 띄어 쓴 위험한 말도 잡음
+let dFrom="",skipD="",reQ=0;
+const NOTYET=`<p class="s">아직 못 알아들었어요. 위 그림에서 가까운 곳을 골라 주세요.</p>`,
+ optHTML=r=>r.map(([,a,i])=>`<button class="opt" data-go="n/${a}/${i}">${A[a].n}: ${A[a].s[i][0]}</button>`).join("");
+function tongyeok(){const q=$("#q"),out=$("#r");if(!q||!out)return;lastFind=q.value;
+ if(isD(lastFind)&&lastFind!==skipD){aiStop();dFrom=lastFind;return go("danger")}
+ const sk=!!skipD&&lastFind===skipD;
+ skipD="";const r=find(lastFind);
+ if(r.length){aiStop();out.innerHTML=`<p class="s">혹시 이런 고장인가요?</p>`+optHTML(r);return}
+ if(!askAI(lastFind,out,sk)){aiStop();out.innerHTML=NOTYET}}
+// 낱말로 못 찾았을 때만: 글(숫자는 ○로 지움)을 보내 이미 있는 카드 번호만 받음. AI가 쓴 글은 화면에 안 보임.
+const AIU="https://ganghwa-tongyeok.vercel.app/api/tongyeok",HAS=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+let aiN=0,aiBusy=false,aiSent="",aiAC=null,aiMemo=null;
+let NUMS;try{NUMS=new RegExp("\\p{N}","gu")}catch(e){NUMS=/[0-9０-９①-⑳⑴-⒇⒈-⒛㉑-㉟㊱-㊿❶-➓Ⅰ-ↂ⁰-⁹₀-₉¹²³]/g}// 옛 휴대폰은 아는 숫자 모양만
+const aiClean=t=>{t=String(t).replace(NUMS,"○").replace(/\s+/g," ").trim();return(Array.from?Array.from(t).slice(0,200).join(""):t.slice(0,200)).trim()};
+function aiStop(){aiN++;aiBusy=false;aiSent="";if(aiAC){try{aiAC.abort()}catch(e){}aiAC=null}}
+function askAI(raw,out,sk){const t=aiClean(raw);
+ if(!window.fetch||isD(raw)||isD(t)||(t.match(/[가-힣a-zA-Z]/g)||[]).length<2||navigator.onLine===false)return false;
+ if(aiBusy&&t===aiSent)return true;// 같은 글을 기다리는 중이면 또 보내지 않음
+ if(aiMemo&&aiMemo.t===t){aiStop();aiShow(aiMemo.j,t,raw,out,sk);return true}
+ aiStop();const n=aiN;aiBusy=true;aiSent=t;
+ const ac=window.AbortController?new AbortController():null;aiAC=ac;
+ out.innerHTML=`<p class="s" id="aiw">알아듣는 중이에요<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>`;
+ let done=false;
+ const slow=setTimeout(()=>{const w=document.getElementById("aiw");if(n===aiN&&w)w.innerHTML=`조금 더 걸려요. 기다리시거나 위 그림에서 골라 주세요<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>`},5000);
+ const fin=j=>{if(done)return;done=true;clearTimeout(tm);clearTimeout(slow);if(n!==aiN)return;aiBusy=false;aiSent="";aiAC=null;
+  if(j&&(j.danger===true||(Array.isArray(j.ids)&&j.ids.length)))aiMemo={t:t,j:j};
+  if(!document.body.contains(out))return;aiShow(j,t,raw,out,sk)};
+ const tm=setTimeout(()=>{if(ac)try{ac.abort()}catch(e){}fin(null)},15000);
+ try{const o={method:"POST",body:t};if(ac)o.signal=ac.signal;
+  fetch(AIU,o).then(r=>r.ok?r.json():null).then(fin,()=>fin(null))}catch(e){fin(null)}
+ return true}
+function aiShow(j,t,raw,out,sk){
+ if(j&&j.danger===true&&!sk){dFrom=raw;return go("danger")}
+ const r=[];(j&&Array.isArray(j.ids)?j.ids:[]).forEach(id=>{const x=/^([a-z]+)(\d{1,2})$/.exec(String(id));if(!x||!HAS(A,x[1]))return;const i=+x[2];if(!A[x[1]].s[i]||r.some(y=>y[1]===x[1]&&y[2]===i))return;r.push([0,x[1],i])});
+ if(!r.length){out.innerHTML=NOTYET;return}
+ const K={"곳":1,"모양":2,"언제":3},R=[];
+ (Array.isArray(j.words)?j.words:[]).slice(0,10).forEach(o=>{if(!o||typeof o.w!=="string"||!HAS(K,o.t))return;const w=o.w.trim();if(!w||w.length>60)return;
+  let p=t.indexOf(w);while(p>=0&&R.some(x=>p<x[1]&&p+w.length>x[0]))p=t.indexOf(w,p+1);if(p>=0)R.push([p,p+w.length,K[o.t]])});
+ R.sort((a,b)=>a[0]-b[0]);let h="",c=0;R.forEach(x=>{h+=esc(t.slice(c,x[0]))+`<span class="u${x[2]}">${esc(t.slice(x[0],x[1]))}</span>`;c=x[1]});h+=esc(t.slice(c));
+ const lg=["곳","모양","언제"].filter((k,i)=>R.some(x=>x[2]===i+1)).map(k=>`<span class="u${K[k]}">${k}</span>`).join("");
+ out.innerHTML=`<p class="s">이렇게 알아들었어요:</p><p class="aiq">“${h}”</p>${lg?`<p class="lg">밑줄: ${lg}</p>`:""}`+optHTML(r.slice(0,3))+`<p class="aino">맞는 것을 눌러 주세요. 아니면 위 그림에서 골라 주세요.</p>`}
+function qEdit(){if(aiBusy){aiStop();const o=$("#r");if(o)o.innerHTML=""}}
+function cntHTML(){const K=ST&&ST.kinds||{};return ST&&(K.note||K.quiz)?`<p class="cnt">지금까지 쪽지 ${(K.note||0).toLocaleString()}장, 상식 OX ${(K.quiz||0).toLocaleString()}번이 쓰였어요.</p>`:""}
+function cntUp(){const g=$(".grid");if(!g)return;const o=$(".cnt"),h=cntHTML();if(o)o.parentNode.removeChild(o);if(h)g.insertAdjacentHTML("afterend",h)}
+// 첫 화면 예시 장면: 손님 말 → 기사님 쪽지 → 현장말. 글은 앱에 있는 문장 그대로. 처음 한 번만 돌고, 손대면 끝 장면.
+function miHTML(){const T=A.toilet.s[0],t=["“"].concat(T[0].split(""),["”"]),k=T[0].indexOf("물소리")+1;let h="";
+ t.forEach((c,i)=>{if(i===k)h+='<span class="kw">';h+='<span class="c">'+c+'</span>';if(i===k+2)h+='<span class="ul"></span></span>'});
+ return `<div id="mi" class="mi" aria-hidden="true"><span class="ex">예시</span><div class="st"><div class="say"><small>손님 말</small><p>${h}</p></div><div class="tr"><small>“${T[0]}” → 기사님 말</small><p>${T[1]}</p></div></div><p class="ln">현장말도 풀어요: <span class="pr"><span class="w">${D[0][0]}</span> → <span class="cd"><span class="w f">${D[0][0]}</span><span class="w b">${D[0][1]}</span></span></span></p><p class="hint">직접 말로 적어 보세요 ↓</p></div><p class="sr">예시: 손님 말 “${T[0]}”은 기사님께 “${T[1]}”로 전해져요. 현장말 ${D[0][0]}은 ${D[0][1]}이에요.</p>`}
+let miL=null,miDone=false;
+const miEv=["pointerdown","touchstart","mousedown","keydown","wheel","scroll"],miKey=e=>{if(e.isTrusted!==false)miStop()};
+function miGo(){const mi=document.getElementById("mi");if(!mi||miDone)return;miDone=true;
+ let rec=false;try{rec=!!localStorage.getItem("gh-fix-intro")}catch(e){}
+ const se=location.search,rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(location.hash.slice(1)||/[?&]demo=1/.test(se)||rm||!Element.prototype.animate||(rec&&!/[?&]intro=1/.test(se)))return;
+ const sv=m.querySelectorAll(".mig,.mih");mi.style.visibility="hidden";for(let i=0;i<sv.length;i++)sv[i].style.opacity="0";
+ const tok=miL=[];miEv.forEach(t=>addEventListener(t,miKey,true));let go1=false;const start=()=>{if(go1)return;go1=true;if(miL===tok)miRun(mi)};
+ setTimeout(start,1500);try{document.fonts.ready.then(start,start)}catch(e){start()}}
+function miRun(mi){if(!document.body.contains(mi))return miStop();
+ mi.style.height=mi.offsetHeight+"px";
+ const L=miL,q=s=>mi.querySelector(s),P="perspective(400px) rotateY(",an=(el,k,d,o)=>{if(!el)return null;const a=el.animate(k,{delay:d,duration:o,fill:"both",easing:"ease-out"});L.push(a);return a};
+ const cs=mi.querySelectorAll(".c");for(let i=0;i<cs.length;i++)an(cs[i],[{opacity:0},{opacity:1}],300+i*110,90);
+ an(q(".ul"),[{transform:"scaleX(0)"},{transform:"scaleX(1)"}],2000,500);
+ an(m.querySelector(".mig"),[{opacity:0},{opacity:1}],2000,900);
+ an(q(".say"),[{transform:"scaleY(1)",opacity:1},{transform:"scaleY(0)",opacity:0}],3000,600);
+ an(q(".tr"),[{transform:"scaleY(0)",opacity:0},{transform:"scaleY(1)",opacity:1}],3500,800);
+ an(q(".ln"),[{transform:"translateY(8px)",opacity:0},{transform:"translateY(0)",opacity:1}],4600,400);
+ an(q(".cd .f"),[{transform:P+"0deg)",opacity:1},{transform:P+"90deg)",opacity:1,offset:.98},{transform:P+"90deg)",opacity:0}],5000,300);
+ an(q(".cd .b"),[{transform:P+"-90deg)",opacity:0},{transform:P+"-90deg)",opacity:1,offset:.02},{transform:P+"0deg)",opacity:1}],5300,300);
+ an(m.querySelector(".mih"),[{opacity:0},{opacity:1}],5800,500);
+ const last=an(q(".hint"),[{opacity:0},{opacity:1}],5800,500);
+ mi.style.visibility="";const sv=m.querySelectorAll(".mig,.mih");for(let i=0;i<sv.length;i++)sv[i].style.opacity="";
+ if(last)last.onfinish=miStop}
+function miStop(){if(!miL)return;const L=miL;miL=null;L.forEach(a=>{try{a.cancel()}catch(e){}});
+ const mi=document.getElementById("mi");if(mi){mi.style.height="";mi.style.visibility=""}
+ const sv=m.querySelectorAll(".mig,.mih");for(let i=0;i<sv.length;i++)sv[i].style.opacity="";
+ miEv.forEach(t=>removeEventListener(t,miKey,true));try{localStorage.setItem("gh-fix-intro","1")}catch(e){}}
 const HOUSE=`<svg class="house" viewBox="0 0 520 318" role="img" aria-label="집 그림. 고장 난 곳을 누르세요">
 <path d="M0 290h520v28H0z" fill="#cfe0c2"/>
 <g data-a="roof"><path class="hit" d="M40 112 250 14l210 98z" fill="#d95b43"/><path d="M40 112 250 14l210 98z" fill="none" stroke="#0e3d6d" stroke-width="7" stroke-linejoin="round"/><path d="M34 118h432" stroke="#0e3d6d" stroke-width="9" stroke-linecap="round"/><text x="250" y="84">지붕</text></g>
 <path d="M66 122h368v168H66z" fill="#fff" stroke="#0e3d6d" stroke-width="6"/>
 <g data-a="leak"><path class="hit" d="M69 125h362v30H69z" fill="#e4eefa"/><path d="M66 157h368" stroke="#0e3d6d" stroke-width="3"/><text x="250" y="147">천장·벽</text></g>
 <path d="M190 157v133M312 157v133" stroke="#0e3d6d" stroke-width="4"/>
-<g data-a="toilet"><path class="hit" d="M69 159h119v84H69z" fill="#f4f9ff"/><path d="M90 190h17v22h42q0 22-24 24h-21z" fill="#fff" stroke="#17262e" stroke-width="4" stroke-linejoin="round"/><text x="128" y="181">변기</text></g>
+<g data-a="toilet"><path class="hit" d="M69 159h119v84H69z" fill="#f4f9ff"/><path class="mig" d="M69 159h119v84H69z" fill="#2f86d8" fill-opacity=".2"/><path d="M90 190h17v22h42q0 22-24 24h-21z" fill="#fff" stroke="#17262e" stroke-width="4" stroke-linejoin="round"/><text x="128" y="181">변기</text><g class="mih"><rect x="1" y="176" width="61" height="60" rx="10" fill="#ffd84d" stroke="#17262e" stroke-width="2.5"/><path d="M62 199l9 7-9 7z" fill="#17262e"/><text x="31.5" y="201" style="font-size:17px">눌러</text><text x="31.5" y="225" style="font-size:17px">보세요</text></g></g>
 <g data-a="drain"><path class="hit" d="M69 243h119v44H69z" fill="#dceaf8"/><ellipse cx="94" cy="268" rx="14" ry="6" fill="#17262e"/><text x="142" y="274">하수구</text></g>
 <g data-a="tap"><path class="hit" d="M192 159h118v84H192z" fill="#fffaf0"/><path d="M216 224v-28h30v10M207 224h88v17h-88z" fill="none" stroke="#17262e" stroke-width="5"/><path d="M246 211q6 9 0 12-6-3 0-12" fill="#2f86d8"/><text x="251" y="181">싱크대</text></g>
 <g data-a="floor"><path class="hit" d="M192 243h118v44H192z" fill="#e9d9bd"/><path d="M231 243v44M271 243v44" stroke="#bfa676" stroke-width="2"/><text x="251" y="272">바닥</text></g>
@@ -205,14 +312,15 @@ const HOUSE=`<svg class="house" viewBox="0 0 520 318" role="img" aria-label="집
 <g data-a="freeze"><path class="hit" d="M444 190h72v110h-72z" fill="#fff" fill-opacity=".01"/><path d="M478 294v-58h20v13" fill="none" stroke="#2f86d8" stroke-width="8"/><path d="M496 252v15" stroke="#9ed0f5" stroke-width="7" stroke-linecap="round"/><text x="478" y="222">언 수도</text></g>
 <style>.house text{font:700 20px "Malgun Gothic",sans-serif;text-anchor:middle;fill:#17262e;pointer-events:none}.house g[data-a=roof] text{fill:#fff}</style></svg>`;
 const pages={
-home(){const K=ST&&ST.kinds||{};m.innerHTML=`${bigBtn()}<h1>집이 고장 났는데<br>뭐라고 말할지 모르겠다면</h1><p class="s">아픈 곳을 눌러 주세요. 수리 기사가 바로 알아듣는 쪽지로 바꿔 드려요.</p>${HOUSE}
-<div class="grid">${Object.entries(A).map(([k,a])=>`<button data-go="a/${k}">${a.n}</button>`).join("")}</div>${ST&&(K.note||K.quiz)?`<p class="cnt">지금까지 쪽지 ${(K.note||0).toLocaleString()}장, 상식 OX ${(K.quiz||0).toLocaleString()}번이 쓰였어요.</p>`:""}
+home(){dFrom="";m.innerHTML=`${bigBtn()}<h1>집이 고장 났는데<br>뭐라고 말할지 모르겠다면</h1><p class="s">아픈 곳을 눌러 주세요. 수리 기사가 바로 알아듣는 쪽지로 바꿔 드려요.</p>${HOUSE}${miHTML()}
 <button class="danger" data-go="danger">가스 냄새·전기 불꽃은 여기부터</button>
-<h2>그냥 말로 적어도 돼요</h2><form class="find"><input id="q" aria-label="고장 내용" placeholder="예) 변기가 자꾸 졸졸거려" value="${esc(lastFind)}"><button class="go">통역</button></form><button class="mic" id="mic" type="button">🎤 말로 하기 (눌러서 말씀하세요)</button><div id="r" aria-live="polite"></div>
+<h2>그냥 말로 적어도 돼요</h2><form class="find"><input id="q" aria-label="고장 내용" placeholder="예) 변기가 자꾸 졸졸거려" value="${esc(lastFind)}"><button class="go">통역</button></form><button class="mic" id="mic" type="button">🎤 말로 하기 (눌러서 말씀하세요)</button><p class="aino">낱말로 못 알아들으면 글만 AI에게 보내, 이 앱에 있는 고장 중에서 골라요. 숫자는 지우고, 저장하지 않아요.</p><div id="r" aria-live="polite"></div>
+<h2>고장 난 곳을 골라도 돼요</h2><div class="grid">${Object.entries(A).map(([k,a])=>`<button data-go="a/${k}">${a.n}</button>`).join("")}</div>${cntHTML()}
 <h2>강화 고장 사건집</h2><p class="s">강화에서 진짜 있었던 고장이에요. 원인을 맞혀 보세요.</p>${C.slice(0,2).map(c=>caseHTML(c)).join("")}<button class="opt" data-go="cases">사건 모두 보기</button>
 <h2>우리 집 상식 OX</h2><p class="s">“언 수도관, 토치로 녹여도 될까?” 다섯 문제를 풀고 가족에게 도전장을 보내 보세요.</p><button class="go y" data-go="ox">OX 풀기</button>
 <h2>현장말, 얼마나 알아들으세요?</h2><p class="s">“덴조 뜯고 방통 쳐야 돼요.” 무슨 말일까요?</p><div class="two" style="margin-top:12px"><button data-go="quiz">퀴즈 풀기</button><button data-go="dic">현장말 사전</button></div>`;
- $("#mic").onclick=listen;$("form").onsubmit=e=>{e.preventDefault();lastFind=$("#q").value;const r=find(lastFind);$("#r").innerHTML=r.length?`<p class="s">혹시 이런 고장인가요?</p>`+r.map(([,a,i])=>`<button class="opt" data-go="n/${a}/${i}">${A[a].n}: ${A[a].s[i][0]}</button>`).join(""):`<p class="s">아직 못 알아들었어요. 위 그림에서 가까운 곳을 골라 주세요.</p>`}},
+ $("#mic").onclick=listen;$("#q").oninput=qEdit;$("form").onsubmit=e=>{e.preventDefault();tongyeok()};miGo();
+ if(reQ){const k=reQ;reQ=0;if(k===2)tongyeok();setTimeout(()=>{const f=$(".find");if(!f)return;if(k===1)$("#q").focus();else f.scrollIntoView()},0)}},
 a(k){const a=A[k];if(!a)return go("");m.innerHTML=`<h1>${a.n}</h1><p class="s">우리 집과 가장 비슷한 말을 골라 주세요.</p>${a.s.map((s,i)=>`<button class="opt" data-go="n/${k}/${i}">“${s[0]}”</button>`).join("")}<button class="opt" data-go="n/${k}/x" style="border-style:dashed">잘 모르겠어요. 사진으로 보여 줄래요</button>${C.filter(c=>c[0]===k).map(c=>`<h2>강화에서 있었던 일</h2>${caseHTML(c)}`).join("")}`},
 n(k,i){const a=A[k];if(!a)return go("");
  const s=i==="x"?["뭔가 이상한데 잘 모르겠어요",`${a.n} 쪽에 문제가 있는데 설명이 어렵습니다. 사진을 보고 판단 부탁드립니다.`,["문제가 있는 곳 가까이","조금 떨어져서 전체","이상한 모습이나 소리(짧은 영상)"],["무리해서 만지거나 열지 않습니다"],"",""]:a.s[i];if(!s)return go("a/"+k);
@@ -264,8 +372,9 @@ room(r){if(!/^\d{4}$/.test(r||""))return go("ox");const ids=[0,3,4,7,9],q={i:0,o
   m.querySelectorAll(".ox button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===a;if(ok)q.ok++;q.r.push(ok);m.querySelectorAll(".ox button").forEach(x=>{x.disabled=true;if(+x.dataset.v===a)x.classList.add("ok")});if(!ok)b.classList.add("no");
    $("#nx").innerHTML=`<p class="q">${ok?"맞았어요!":"아쉬워요."} 정답은 ${a?"O":"X"}</p><p>${why}</p><button class="go" id="n">${q.i<4?"다음 문제":"점수 보내기"}</button>`;$("#n").onclick=()=>{q.i++;if(q.i<5)ask();else{sendR("lq",q.ok);vote()}};$("#n").focus()})};
  m.innerHTML=`<h1>다 같이 풀어요!</h1><p class="s">강화 집 상식 OX 다섯 문제와 국물 투표 하나. 이름은 받지 않아요. 점수는 앞 화면에 숫자로만 올라가요.</p><button class="go y" id="st">시작하기</button>`;$("#st").onclick=ask},
-danger(){m.innerHTML=`<h1>먼저 몸부터 피하세요</h1><h2>가스 냄새가 나요</h2><ul class="ck num"><li>전등, 환풍기, 콘센트를 만지지 않습니다. 켜지도 끄지도 않습니다.</li><li>불을 쓰지 않습니다.</li><li>손이 닿으면 가스 밸브를 잠그고 창문과 문을 엽니다.</li><li>밖으로 나가서 전화합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a><a class="go" style="text-decoration:none" href="tel:15444500">한국가스안전공사 1544-4500</a>
-<h2>전기 불꽃이나 타는 냄새가 나요</h2><ul class="ck num"><li>젖은 손으로 아무것도 만지지 않습니다.</li><li>마른 손으로 안전하게 닿을 때만 차단기를 내립니다.</li><li>불이나 연기가 보이면 밖으로 나가 119에 신고합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a>`},
+danger(){const w=dFrom;m.innerHTML=`<h1>먼저 몸부터 피하세요</h1>${w?`<p class="s">적으신 말에 위험할 수 있는 낱말이 있어서 이 안내를 먼저 보여 드려요.</p>`:""}<h2>가스 냄새가 나요</h2><ul class="ck num"><li>전등, 환풍기, 콘센트를 만지지 않습니다. 켜지도 끄지도 않습니다.</li><li>불을 쓰지 않습니다.</li><li>손이 닿으면 가스 밸브를 잠그고 창문과 문을 엽니다.</li><li>밖으로 나가서 전화합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a><a class="go" style="text-decoration:none" href="tel:15444500">한국가스안전공사 1544-4500</a>
+<h2>전기 불꽃이나 타는 냄새가 나요</h2><ul class="ck num"><li>젖은 손으로 아무것도 만지지 않습니다.</li><li>마른 손으로 안전하게 닿을 때만 차단기를 내립니다.</li><li>불이나 연기가 보이면 밖으로 나가 119에 신고합니다.</li></ul><a class="go" style="background:var(--red);text-decoration:none" href="tel:119">119 전화하기</a>${w?`<p class="s" style="margin-top:26px">적으신 말: “${esc(w)}”</p><button class="opt" id="dre">위험한 일이 아니면 다시 적기</button><button class="opt" id="dgo">위험한 일이 아니면 계속</button>`:""}`;
+ if(w){$("#dre").onclick=()=>{reQ=1;go("")};$("#dgo").onclick=()=>{skipD=w;reQ=2;go("")}}},
 cases(){m.innerHTML=`<h1>강화 고장 사건집</h1><p class="s">강화에서 집수리하며 직접 만난 고장이에요. 눌러서 원인을 확인해 보세요.</p>${C.map(c=>caseHTML(c)).join("")}<button class="go" data-go="">우리 집 고장 통역하기</button>`},
 dic(){m.innerHTML=`<h1>현장말 사전</h1><p class="s">지역이나 사람마다 조금 다르게 쓰기도 해요.</p><input id="dq" aria-label="현장말 찾기" placeholder="찾을 말" style="margin-top:14px"><dl id="dl"></dl><button class="go" data-go="quiz">퀴즈로 풀어 보기</button>`;
  const f=()=>{const q=$("#dq").value.trim();const l=D.filter(d=>d.join().includes(q));$("#dl").innerHTML=l.length?l.map(d=>`<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join(""):`<p class="s" style="margin:16px 0">아직 없는 말이에요.</p>`};f();$("#dq").oninput=f},
@@ -278,9 +387,15 @@ quiz(){const sh=l=>{l=[...l];for(let i=l.length-1;i;i--){const j=Math.random()*(
   m.innerHTML=`<p class="s">5개 중</p><p class="big">${quiz.ok}개</p><h1>당신은 ${t}</h1><p class="s">틀린 말은 사전에서 다시 볼 수 있어요.</p><button class="go" id="sh">친구에게 문제 내기</button><div class="two" style="margin-top:10px"><button id="ag">다시 풀기</button><button data-go="dic">사전 보기</button></div>`;$("#sh").onclick=()=>share(msg);$("#ag").onclick=()=>pages.quiz()};ask()}
 };
 function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$("#mic");if(!SR){if(KK)return openOut();return toast("이 창에서는 말로 하기가 안 돼요. 크롬이나 삼성 인터넷으로 열어 주세요.")}
- if(listen.r){listen.r.abort();return}const r=new SR();listen.r=r;r.lang="ko-KR";r.interimResults=false;r.maxAlternatives=1;b.classList.add("on");b.textContent="듣고 있어요… 고장 난 곳을 말씀하세요";
- r.onresult=e=>{const s=e.results[0][0].transcript;$("#q").value=s;ev("voice");$("form").requestSubmit()};r.onerror=e=>{toast(e.error==="not-allowed"?"마이크를 허용해 주셔야 들을 수 있어요.":"잘 못 들었어요. 다시 눌러 주세요.")};
- r.onend=()=>{listen.r=null;const x=document.getElementById("mic");if(x){x.classList.remove("on");x.textContent="🎤 말로 하기 (눌러서 말씀하세요)"}};try{r.start()}catch(e){r.onend()}}
+ if(listen.r){listen.r.abort();return}const r=new SR();listen.r=r;r.lang="ko-KR";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;b.classList.add("on");b.textContent="듣고 있어요… 고장 난 곳을 말씀하세요";
+ // 말하는 중(중간 결과)에는 칸에 글만 채움. 다 말한 결과(isFinal)만 한 번 통역함.
+ let sent=false,heard="";
+ r.onresult=e=>{if(sent||listen.r!==r)return;const q=$("#q");if(!q)return;let s="",fin=false;
+  for(let k=0;k<e.results.length;k++){s+=e.results[k][0].transcript;if(e.results[k].isFinal)fin=true}
+  s=s.replace(/\s+/g," ").trim();if(!s)return;if(q.value!==s){q.value=s;qEdit()}heard=s;
+  if(fin){sent=true;ev("voice");tongyeok();try{r.stop()}catch(x){}}};
+ r.onerror=e=>{toast(e.error==="not-allowed"?"마이크를 허용해 주셔야 들을 수 있어요.":"잘 못 들었어요. 다시 눌러 주세요.")};
+ r.onend=()=>{if(listen.r===r)listen.r=null;if(!sent&&heard)toast("다 말씀하셨으면 ‘통역’을 눌러 주세요.");const x=document.getElementById("mic");if(x){x.classList.remove("on");x.textContent="🎤 말로 하기 (눌러서 말씀하세요)"}};try{r.start()}catch(e){r.onend()}}
 async function photoNote(text,fs){const W=1080,P=50,c=document.createElement("canvas"),x=c.getContext("2d"),G='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
  const imgs=await Promise.all(fs.map(f=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=URL.createObjectURL(f)}))).then(l=>l.filter(Boolean));
  x.font="34px "+G;const lines=[];for(const raw of text.split("\n")){let s="";for(const ch of raw){if(x.measureText(s+ch).width>W-P*2){lines.push(s);s=""}s+=ch}lines.push(s)}
@@ -288,12 +403,12 @@ async function photoNote(text,fs){const W=1080,P=50,c=document.createElement("ca
  x.fillStyle="#fff3c4";x.fillRect(0,0,W,c.height);x.fillStyle="#17262e";x.font="34px "+G;lines.forEach((l,j)=>{x.font=(j?"":"700 ")+"34px "+G;x.fillText(l,P,P+38+j*48)});
  let y=P+lines.length*48+30;imgs.forEach((i,j)=>{const w=W-P*2,h=hs[j];x.drawImage(i,0,Math.max(0,(i.height-h*i.width/w)/2),i.width,Math.min(i.height,h*i.width/w),P,y,w,h);y+=h+24});
  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return new File([b],"집-고장-쪽지.jpg",{type:"image/jpeg"})}
-function draw(){window.speechSynthesis&&speechSynthesis.cancel();const [p,...r]=decodeURIComponent(location.hash.slice(1)).split("/");(Object.hasOwn(pages,p)?pages[p]:pages.home)(...r);document.getElementById("back").hidden=!p;scrollTo(0,0)}
+function draw(){miStop();aiStop();window.speechSynthesis&&speechSynthesis.cancel();const [p,...r]=decodeURIComponent(location.hash.slice(1)).split("/");(Object.prototype.hasOwnProperty.call(pages,p)?pages[p]:pages.home)(...r);miDone=true;document.getElementById("back").hidden=!p;scrollTo(0,0)}
 m.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)return go(b.dataset.go);const g=e.target.closest("g[data-a]");if(g)go("a/"+g.dataset.a)});
 document.getElementById("back").onclick=()=>{const [p,k]=location.hash.slice(1).split("/");go(p==="n"?"a/"+k:"")};
 addEventListener("hashchange",()=>{draw();m.focus({preventScroll:true})});try{if(localStorage.getItem("gh-big"))bigT(true)}catch(e){}draw();
 if(once("view"))ev("view");
-fetch(SB+"rpc/stats",{method:"POST",headers:SH,body:'{"a":"fix"}'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ST=j;if(!location.hash.slice(1)){const y=scrollY;draw();scrollTo(0,y)}}).catch(()=>{});
+fetch(SB+"rpc/stats",{method:"POST",headers:SH,body:'{"a":"fix"}'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ST=j;if(!location.hash.slice(1))cntUp()}).catch(()=>{});
 </script>
 </body>
 </html>
