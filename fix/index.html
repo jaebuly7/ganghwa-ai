@@ -327,7 +327,7 @@ n(k,i){const a=A[k];if(!a)return go("");
  const key=k+i;if(st.key!==key)st={key,when:"",now:"",home:st.home||"",town:st.town||"",memo:""};
  const chips=(f,l)=>`<div class="chips">${l.map(v=>`<button data-f="${f}" data-v="${v}" aria-pressed="${st[f]===v}">${v}</button>`).join("")}</div>`;
  m.innerHTML=`<h1>통역했어요</h1><div class="say"><small>손님 말</small><p>“${s[0]}”</p></div><div class="tr"><small>기사님 말</small><p>${s[1]}</p></div>
- <div class="lv"><span>기다리는 동안 할 일: 혼자 해도 돼요</span>${s[4]?`<span class="${/119|감전|가스|불이/.test(s[4])?"x":"c"}">${/119|감전|가스|불이/.test(s[4])?"위험: 아래 주의 먼저":"조심: 아래 주의 먼저"}</span>`:""}<span class="k">고치는 일: 기사님께</span></div>
+ <div class="lv"><span>아래 할 일은 직접 하셔도 돼요</span>${s[4]?`<span class="${/119|감전|가스|불이/.test(s[4])?"x":"c"}">${/119|감전|가스|불이/.test(s[4])?"위험: 아래 주의 먼저":"조심: 아래 주의 먼저"}</span>`:""}<span class="k">고치는 일은 기사님께 맡기세요</span></div>
  ${s[4]?`<p class="warn">${s[4]}</p>`:""}
  <h2>기다리는 동안</h2><ul class="ck num">${s[3].map(x=>`<li>${x}</li>`).join("")}</ul>
  <p class="src">근거: ${k==="freeze"?'<a href="https://www.incheon.go.kr/water/WA020101/2062665" target="_blank" rel="noopener">인천시 상수도사업본부 동파 안내</a>와 ':""}강화 집수리 현장 경험</p>
